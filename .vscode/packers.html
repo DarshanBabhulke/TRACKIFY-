@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRACKIFY</title>
+    <link rel="stylesheet" href="styles\packers.css">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" integrity="sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p"
+    crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/976e422f89.js" crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/976e422f89.js" crossorigin="anonymous"></script>
+    <style>
+    /* Adjust container size and spacing */
+    .entries {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 1.2rem;
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        max-width: 350px;
+        width: 85%;
+        margin: 0.8rem auto;
+    }
+
+    .entries p:first-child {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.8rem;
+        text-align: center;
+    }
+
+    .entries p:nth-child(2) {
+        font-size: 0.85rem;
+        margin: 0.4rem 0;
+        color: #666;
+    }
+
+    .form-group {
+        position: relative;
+        margin-bottom: 1rem;
+    }
+
+    .entries select, 
+    .entries input {
+        width: 100%;
+        padding: 0.5rem 0.7rem;
+        margin: 0.25rem 0;
+        border: 1px solid #e1e1e1;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+    .entries input::placeholder {
+        font-size: 0.85rem;
+        color: #999;
+    }
+
+    .error-message {
+        font-size: 0.7rem;
+        margin-top: 2px;
+        position: absolute;
+        left: 0;
+        bottom: -14px;
+    }
+
+    #mobile input {
+        height: auto;
+        padding: 0.5rem 0.7rem;
+    }
+
+    #date input {
+        color: #333;
+        font-size: 0.85rem;
+    }
+
+    .entries #submit {
+        padding: 0.7rem 1.2rem;
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+        .entries {
+            padding: 1rem;
+            margin: 0.6rem auto;
+            width: 90%;
+        }
+
+        .entries p:first-child {
+            font-size: 1rem;
+        }
+
+        .entries select, 
+        .entries input {
+            padding: 0.45rem 0.6rem;
+            font-size: 0.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 0.9rem;
+        }
+
+        .error-message {
+            font-size: 0.65rem;
+            bottom: -12px;
+        }
+    }
+
+    /* Compact layout for very small screens */
+    @media (max-width: 320px) {
+        .entries {
+            padding: 0.8rem;
+            width: 95%;
+        }
+
+        .entries p:first-child {
+            font-size: 0.95rem;
+        }
+
+        .entries select, 
+        .entries input {
+            padding: 0.4rem 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .form-group {
+            margin-bottom: 0.8rem;
+        }
+    }
+
+    /* Ensure dropdown options are readable */
+    .entries select option {
+        font-size: 0.9rem;
+        padding: 4px;
+    }
+
+    /* Adjust modal trigger button */
+    .entries .btn-primary {
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+
+    /* Enhanced Container Styles */
+    .entries {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 2rem;
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        max-width: 500px;
+        width: 90%;
+        margin: 2rem auto;
+        transition: all 0.3s ease;
+    }
+
+    .entries:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .entries select, 
+    .entries input {
+        width: 100%;
+        padding: 12px 15px;
+        margin: 8px 0;
+        border: 2px solid #e1e1e1;
+        border-radius: 10px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+    }
+
+    .entries select:focus,
+    .entries input:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        outline: none;
+    }
+
+    .entries #submit {
+        background: linear-gradient(45deg, #007bff, #0056b3);
+        color: white;
+        border: none;
+        padding: 16px 30px;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        margin-top: 20px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 4px 15px rgba(0, 123, 255, 0.2);
+    }
+
+    .entries #submit:before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+            120deg,
+            transparent,
+            rgba(255, 255, 255, 0.3),
+            transparent
+        );
+        transition: 0.5s ease;
+    }
+
+    .entries #submit:hover:before {
+        left: 100%;
+    }
+
+    .entries #submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 123, 255, 0.3);
+        background: linear-gradient(45deg, #0056b3, #004094);
+    }
+
+    .entries #submit:active {
+        transform: translateY(1px);
+        box-shadow: 0 2px 10px rgba(0, 123, 255, 0.2);
+    }
+
+    /* Loading State */
+    .entries #submit.loading {
+        position: relative;
+        cursor: wait;
+        opacity: 0.8;
+    }
+
+    .entries #submit.loading:after {
+        content: '';
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        top: 50%;
+        left: 50%;
+        margin: -10px 0 0 -10px;
+        border: 3px solid rgba(255,255,255,0.3);
+        border-radius: 50%;
+        border-top-color: #fff;
+        animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Success State */
+    .entries #submit.success {
+        background: linear-gradient(45deg, #28a745, #1e7e34);
+    }
+
+    /* Error State */
+    .entries #submit.error {
+        background: linear-gradient(45deg, #dc3545, #bd2130);
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 768px) {
+        .entries #submit {
+            padding: 14px 26px;
+            font-size: 16px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .entries #submit {
+            padding: 12px 24px;
+            font-size: 15px;
+            margin-top: 15px;
+        }
+    }
+
+    /* Touch Device Optimization */
+    @media (hover: none) {
+        .entries #submit:hover {
+            transform: none;
+        }
+        
+        .entries #submit:active {
+            transform: translateY(1px);
+            background: linear-gradient(45deg, #0056b3, #004094);
+        }
+    }
+
+    /* Enhanced Modal Styles */
+    .modal-content {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-header {
+        border-bottom: none;
+        padding: 1.5rem;
+    }
+
+    .modal-body {
+        padding: 2rem;
+    }
+
+    .modal-footer {
+        border-top: none;
+        padding: 1.5rem;
+    }
+
+    .bhk_bodys {
+        background: #fff;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+
+    .bhk_bodys:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .bhk_head {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .bhk_head img {
+        width: 80px;
+        height: 80px;
+        border-radius: 10px;
+        object-fit: cover;
+    }
+
+    .bhk_select {
+        background: #007bff;
+        color: white;
+        padding: 8px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .bhk_select:hover {
+        background: #0056b3;
+        transform: scale(1.05);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .entries {
+            width: 95%;
+            padding: 1.5rem;
+        }
+
+        .modal-dialog {
+            margin: 0.5rem;
+        }
+
+        .bhk_head {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .bhk_head img {
+            width: 100%;
+            max-width: 200px;
+            margin: 0 auto;
+        }
+    }
+
+    /* Animation Effects */
+    @keyframes slideIn {
+        from {
+            transform: translateY(20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal.show .modal-content {
+        animation: slideIn 0.3s ease-out;
+    }
+
+    /* Enhanced Popup Fields */
+    .pop_container {
+        padding: 2rem;
+    }
+
+    .step {
+        color: #007bff;
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .house_size {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        color: #2c3e50;
+    }
+
+    .bhk {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        width: 100%;
+    }
+
+    .bhk p {
+        flex: 1;
+        min-width: 80px;
+        max-width: 120px;
+        padding: 0.8rem 1rem;
+        background: #f8f9fa;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 0;
+        font-weight: 500;
+        font-size: 0.9rem;
+        text-align: center;
+        border: 2px solid transparent;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .bhk p:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .bhk p.active {
+        background: #007bff;
+        color: white;
+        border-color: #0056b3;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.2);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .bhk {
+            gap: 0.6rem;
+            padding: 0 0.5rem;
+        }
+
+        .bhk p {
+            min-width: calc(33.33% - 0.6rem);
+            padding: 0.7rem 0.8rem;
+            font-size: 0.85rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .bhk {
+            gap: 0.5rem;
+        }
+
+        .bhk p {
+            min-width: calc(50% - 0.5rem);
+            padding: 0.6rem 0.7rem;
+            font-size: 0.8rem;
+            border-radius: 10px;
+        }
+    }
+
+    @media (max-width: 320px) {
+        .bhk {
+            gap: 0.4rem;
+        }
+
+        .bhk p {
+            min-width: calc(50% - 0.4rem);
+            padding: 0.5rem 0.6rem;
+            font-size: 0.75rem;
+        }
+    }
+
+    /* Add smooth transition for selection */
+    .bhk p {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .bhk p::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+        transform: translate(-50%, -50%) scale(0);
+        transition: transform 0.5s ease-out;
+        pointer-events: none;
+    }
+
+    .bhk p:active::after {
+        transform: translate(-50%, -50%) scale(2);
+        opacity: 0;
+    }
+
+    /* Ensure text remains crisp */
+    .bhk p {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Add focus state for accessibility */
+    .bhk p:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+    }
+
+    .points ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .points ul li {
+        padding: 8px 0;
+        position: relative;
+        padding-left: 30px;
+        color: #2c3e50;
+    }
+
+    .points ul li:before {
+        content: '✓';
+        position: absolute;
+        left: 0;
+        color: #28a745;
+        font-weight: bold;
+    }
+
+    #pop3_sub_container1 {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .popup_title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2c3e50;
+        margin: 1rem 0;
+    }
+
+    #estimated_fare {
+        background: #f8f9fa;
+        padding: 2rem;
+        border-radius: 15px;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    #pop3_price {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #007bff;
+        margin: 0;
+    }
+
+    #pop3_table {
+        margin: 2rem 0;
+    }
+
+    #pop3_table table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .pop3_table_col {
+        padding: 1rem;
+        border-bottom: 1px solid #e1e1e1;
+    }
+
+    #referral_container {
+        background: #f8f9fa;
+        padding: 2rem;
+        border-radius: 15px;
+        margin: 2rem 0;
+    }
+
+    #referral_container input {
+        width: 70%;
+        padding: 12px;
+        border: 2px solid #e1e1e1;
+        border-radius: 10px;
+        margin-right: 10px;
+    }
+
+    #pop3_apply {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    #pop3_apply:hover {
+        background: #0056b3;
+        transform: scale(1.05);
+    }
+
+    /* Additional Responsive Styles */
+    @media (max-width: 576px) {
+        .bhk {
+            flex-direction: column;
+        }
+        
+        .bhk p {
+            width: 100%;
+            text-align: center;
+        }
+        
+        #referral_container {
+            text-align: center;
+        }
+        
+        #referral_container input {
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        
+        #pop3_apply {
+            width: 100%;
+        }
+    }
+
+    /* Enhanced Animation Effects */
+    .modal.show .bhk_bodys {
+        animation: fadeInUp 0.5s ease-out forwards;
+        opacity: 0;
+    }
+
+    .modal.show .bhk_bodys:nth-child(2) {
+        animation-delay: 0.1s;
+    }
+
+    .modal.show .bhk_bodys:nth-child(3) {
+        animation-delay: 0.2s;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            transform: translateY(20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    /* Add styles for social media links */
+    #sociallink a {
+        color: white;
+        text-decoration: none;
+        margin: 0 10px;
+        transition: all 0.3s ease;
+    }
+
+    #sociallink a:hover {
+        color: #007bff;
+        transform: translateY(-3px);
+    }
+
+    #sociallink i {
+        font-size: 24px;
+    }
+
+    /* Style download app links */
+    #dowapp a {
+        display: inline-block;
+        transition: all 0.3s ease;
+        margin: 0 5px;
+    }
+
+    #dowapp a:hover {
+        transform: translateY(-3px);
+        opacity: 0.9;
+    }
+
+    #dowapp img {
+        max-width: 150px;
+        height: auto;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        #dowapp {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #sociallink {
+            margin-bottom: 20px;
+        }
+    }
+
+    /* Support section styles */
+    #know3 ul li a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+    }
+
+    #know3 ul li a:hover {
+        color: #007bff;
+        transform: translateX(5px);
+    }
+
+    #know3 ul li a i {
+        font-size: 16px;
+    }
+
+    /* Modal styles */
+    .support-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        text-align: center;
+    }
+
+    .support-option {
+        padding: 20px;
+        border-radius: 10px;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+    }
+
+    .support-option:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .support-option i {
+        font-size: 24px;
+        color: #007bff;
+        margin-bottom: 10px;
+    }
+
+    .support-option h4 {
+        margin: 10px 0;
+        color: #333;
+    }
+
+    .support-option p {
+        color: #666;
+        margin-bottom: 15px;
+    }
+
+    .faq-item {
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .faq-item:last-child {
+        border-bottom: none;
+    }
+
+    .faq-item h4 {
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .faq-item p {
+        color: #666;
+    }
+
+    .terms-content {
+        color: #333;
+    }
+
+    .terms-content h4 {
+        margin: 20px 0 10px;
+    }
+
+    .terms-content p {
+        color: #666;
+        margin-bottom: 15px;
+    }
+
+    .ripple {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        transform: scale(0);
+        animation: ripple 0.6s linear;
+        pointer-events: none;
+    }
+
+    @keyframes ripple {
+        to {
+            transform: scale(4);
+            opacity: 0;
+        }
+    }
+
+    /* Form Validation Styles */
+    .form-group {
+        position: relative;
+        margin-bottom: 15px;
+    }
+
+    .error-message {
+        display: none;
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 5px;
+        position: absolute;
+        left: 0;
+        bottom: -20px;
+    }
+
+    .entries input:invalid,
+    .entries select:invalid {
+        border-color: #e1e1e1;
+        box-shadow: none;
+    }
+
+    .entries input:focus,   
+    .entries select:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+
+    .entries input:valid,
+    .entries select:valid {
+        border-color: #28a745;
+    }
+
+    .entries input:focus:valid,
+    .entries select:focus:valid {
+        box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+    }
+
+    /* Required field indicator */
+    .entries input::placeholder,
+    .entries select option:first-child {
+        color: #6c757d;
+    }
+
+    .entries input:required::placeholder,
+    .entries select:required option:first-child {
+        color: #6c757d;
+    }
+
+    /* Show error message animation */
+    @keyframes showError {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .error-message.show {
+        display: block;
+        animation: showError 0.3s ease forwards;
+    }
+
+    /* Disabled button state */
+    .entries #submit:disabled {
+        background: #e9ecef;
+        cursor: not-allowed;
+        opacity: 0.65;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    .entries #submit:disabled:hover {
+        background: #e9ecef;
+        transform: none;
+    }
+
+    .entries #submit:disabled:before {
+        display: none;
+    }
+
+    /* First, update the button styles */
+    .bhk p.selected {
+        background: #007bff;
+        color: white;
+        border-color: #0056b3;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.2);
+    }
+
+    /* Fix modal scroll issues */
+    .modal {
+        overflow-y: auto !important;
+    }
+
+    .modal-open {
+        overflow: auto !important;
+        padding-right: 0 !important;
+    }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <img src="./images/navbar full.png" alt="">
+    </div>
+    <div class="nav-2">
+        <div>
+            <div onclick="window.location.href='Cab.html'">CAB</div>
+            <div onclick="window.location.href='./index.html'">CITY TEMPO</div>
+            <div onclick="window.location.href='./packers.html'">PACKERS & MOVERS</div>
+            <div onclick="window.location.href='./driver.html'">DRIVER PARTNERS</div>
+            <div onclick="window.location.href='./enterprise.html'">FOR ENTERPRISE</div>
+        </div>
+        <div>
+            <p onclick="window.location.href='support.html'">Support</p>
+        </div>
+    </div>
+
+     <!-- BODY -->
+    <div class="all">
+    <div class="driver-poster">
+        <img src="https://img3.exportersindia.com/product_images/bc-full/2019/6/6066169/packers-and-movers-transportation-service-1561714857-4975429.jpeg" alt="">
+            <div class="entries">     
+                <div id="options">
+                    <p>Get The Best Deal Now</p>
+                    <select id="optionvalue" required>
+                        <option value="">Select City *</option>
+                        <option value="Maharashtra">MUMBAI</option>
+                        <option value="Delhi">DELHI NCR</option>
+                        <option value="Karnataka">BANGALORE</option>
+                        <option value="Hyderabad">HYDERABAD</option>
+                        <option value="Chennai">CHENNAI</option>
+                        <option value="Gujarat">AHEMEDABAD</option>
+                        <option value="Rajasthan">JAIPUR</option>
+                        <option value="Maharashtra">PUNE</option>
+                        <option value="West Bengal">KOLKATAI</option>
+                        <option value="Gujarat">SURAT</option>
+                        <option value="Uttar Pradesh">LUCKNOW</option>
+                        <option value="Madhya Pradesh">INDORE</option>
+                        <option value="Maharashtra">NAGPUR</option>
+                        <option value="Punjab">CHANDIGARH</option>
+                    </select>
+                    <span class="error-message" id="city-error"></span>
+                </div>
+                <p>Enter your details</p>
+                <div class="form-group">
+                    <input placeholder="Name *" id="name" required>
+                    <span class="error-message" id="name-error"></span>
+                </div>
+                <div id="mobile" class="form-group">
+                    <div style="display:flex">
+                        <input id="mobnum" placeholder="+91 *" required pattern="[0-9]{10}" maxlength="10">
+                    </div>
+                    <span class="error-message" id="mobile-error"></span>
+                </div>
+                <div id="srccont" class="form-group">
+                    <input id="src" placeholder="Moving from *" required>
+                    <span class="error-message" id="src-error"></span>
+                    <div id="showsrc"></div>
+                </div>
+                <div id="descont" class="form-group">
+                    <input id="des" placeholder="Moving to *" required>
+                    <span class="error-message" id="des-error"></span>
+                    <div id="showdes"></div>
+                </div>
+                <div id="date" class="form-group"> 
+                    <input type="date" required>
+                    <span class="error-message" id="date-error"></span>
+                </div>
+                <div> 
+                    <input type="submit" value="Proceed" id="submit" class="btn btn-primary" data-bs-toggle="modal" href="#exampleModalToggle" role="button">
+                </div>
+            </div>
+            
+        <!-- <form>
+            <h3>Attach Vehicle Now</h3>
+            <input type="text" placeholder="Select City">
+            <input type="text" placeholder="Name">
+            <input type="number" placeholder="+91-">
+            <input type="text" placeholder="Moving From">
+            <input type="text" placeholder="Moving to">
+            <input type="date" placeholder="Shifting Date">
+            <button type="submit">Proceed</button>
+        </form> -->
+
+<!-- start page on click on processed -->
+
+
+<div class="modal fade" id="exampleModalToggle" aria-hidden="true" aria-labelledby="exampleModalToggleLabel" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="border-radius: 30px; height: 500px;">
+        <div class="modal-header">
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="overflow: scroll;">
+            <div class="pop_container">
+                <p class="step">Step 1/2</p>
+                <p class="house_size"> What is your house size?</p>
+        
+                <div class="bhk">
+                    <p id="few_items" onclick="model(1)" style="width: 100px;">Few Items</p>
+                    <p id="1Rk" onclick="model(2)" style="background-color: rgb(233,240,252); color: #000000; border: 1px solid rgb(233,240,252);">1 RK</p>
+                    <p id="1bhk" onclick="model(3)" style="background-color: rgb(233,240,252); color: #000000; border: 1px solid rgb(233,240,252);">1 BHK</p>
+                    <p id="2bhk" onclick="model(4)" style="background-color: rgb(233,240,252); color: #000000; border: 1px solid rgb(233,240,252);">2 BHK</p>
+                    <p id="3bhk" onclick="model(5)" style="background-color: rgb(233,240,252); color: #000000; border: 1px solid rgb(233,240,252);">3 BHK</p>
+                </div>
+        
+                <div class="bhk_container">
+                    <div class="bhk_bodys">
+                        <div class="bhk_head">
+                            <img src="https://4.imimg.com/data4/QB/LM/MY-13432983/1-bhk-flats.jpg" alt="">
+                            <p class="bhk_model" id="bhkkkk">1 BHK Small</p>
+                            <p class="bhk_select" id="pop1_select1" onclick="house(1)">Select</p>
+                        </div>
+                        <div class="bhk_body">
+                            <div class="bhk_body1">
+                                <img class="chair_img" src="https://cdn.decornation.in/wp-content/uploads/2020/07/EULANEW-1.jpg" alt="">
+                                <p>14 Items Approx*</p>
+                                <img class="box_img" src="https://cdn.pixabay.com/photo/2013/07/12/17/46/box-152428_640.png" alt="">
+                                <p>10 Cartons (2ft x 1.5ft x 1.5ft)</p>
+                            </div>
+                            <div class="included_items">Included Items</div> 
+                        </div>
+                    </div>
+        
+                    <div class="bhk_bodys" id="bhk_body2">
+                        <div class="bhk_head">
+                            <img src="https://m.media-amazon.com/images/I/31mOiycZMiL._AC_UF1000,1000_QL80_.jpg " alt="">
+                            <p class="bhk_model">1 BHK Medium</p>
+                            <p class="bhk_select" id="pop1_select2" onclick="house(2)">Select</p>
+                        </div>
+                        <div class="bhk_body">
+                            <div class="bhk_body1">
+                                <img class="chair_img" src="https://cdn.cadcrowd.com/3d-models/8e/7a/8e7a6d3b-c80e-4bcc-a9d4-d1cd85c0668e/gallery/ec428d01-00b6-46a2-99f0-e8e38be64b41/medium.jpg" alt="">
+                                <p>14 Items Approx*</p>
+                                <img class="box_img" src="https://t3.ftcdn.net/jpg/01/95/11/48/360_F_195114824_QKrntCRxecs3MdqOT7oM9JJlOYxnT8nj.jpg" alt="">
+                                <p>10 Cartons (2ft x 1.5ft x 1.5ft)</p>
+                            </div>
+                            <div class="included_items">Included Items</div> 
+                        </div>
+                    </div>
+        
+        
+                    <div class="bhk_bodys" id="bhk_body3">
+                        <div class="bhk_head">
+                            <img src="https://www.group-satellite.com/aarambh/images/gallery/aarambh-malad-1-bhk-house-3D-layout.jpg" alt="">
+                            <p class="bhk_model">1 BHK Big</p>
+                            <p class="bhk_select" id="pop1_select3" onclick="house(3)" >Select</p>
+                        </div>
+                        <div class="bhk_body">
+                            <div class="bhk_body1">
+                                <img class="chair_img" src="https://images.woodenstreet.de/image/data/rocking-chairs/eleanor-comfort-cushioned-back-seat-teak-wood-rocking-chair-brown/updated/1.jpg" alt="">
+                                <p>14 Items Approx*</p>
+                                <img class="box_img" src="https://images.24hourwristbands.com/image/upload/d_shop_images:product:placeholder-image.jpg/f_auto/q_100/shop_images/product/14_x_14_x_14_Inch_Corrugated_Boxes_-_Blank_60494c90dbc10.jpg" alt="">
+                                <p>10 Cartons (2ft x 1.5ft x 1.5ft)</p>
+                            </div>
+                            <div class="included_items">Included Items</div> 
+                        </div>
+                    </div>
+                    
+                </div>
+        
+                <p style="margin-left: 50px; font-size: 13px;">*
+                    This is a tentative list of items included for a house size. Additional/Replacement items can be included later.</p>
+            </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" data-bs-target="#exampleModalToggle2" data-bs-toggle="modal" style=" border: none;">Get Estimate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="exampleModalToggle2" aria-hidden="true" aria-labelledby="exampleModalToggleLabel2" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="border-radius: 30px; height: 500px;">
+        <div class="modal-header">
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="overflow: scroll;">
+            <div class="pop_container">
+                <p class="step">Step 2/2</p>
+                <p class="house_size"> What type of service do you need?</p>
+        
+                <div class="bhk_container">
+                    <div class="bhk_bodys">
+                        <div class="bhk_head">
+                            <img src="https://img.freepik.com/free-vector/premium-collection-badge-design-vector_53876-43821.jpg" alt="">
+                            <div class="bhk_model">
+                                <p>Premium</p>
+                                <p>₹ 8540.00</p>
+                            </div>
+                            <p class="bhk_select" id="pop2_select1" onclick="typeOfService(1)">Select</p>
+                        </div>
+                        <div class="bhk_body">
+                            <div class="points">
+                                <ul>
+                                    <li>Upto 20 Kms between pickup and drop</li>
+                                    <li>Door to Door Loading, Transportation and Unloading</li>
+                                    <li>Multi layer packing for all goods</li>
+                                    <li>Unpacking and re-arrangement of all items</li>
+                                    <li>Pre-Shifting Delivery of Carton Boxes</li>
+                                    <li>Priority Support & On-time service guarantee.</li>
+                                </ul>
+                            </div> 
+                        </div>
+                    </div>
+        
+                    <div class="bhk_bodys">
+                        <div class="bhk_head">
+                            <img src="https://c8.alamy.com/comp/2NRT5A8/standard-text-written-word-on-red-round-stamp-sign-2NRT5A8.jpg" alt="">
+                            <div class="bhk_model">
+                                <p>Standard</p>
+                                <p>₹ 6100.00</p>
+                            </div>
+                            <p class="bhk_select" id="pop2_select2" onclick="typeOfService(2)">Select</p>
+                        </div>
+                        <div class="bhk_body">
+                            <div class="points">
+                                <ul>
+                                    <li>Upto 20 Kms between pickup and drop</li>
+                                    <li>Door to Door Loading, Transportation and Unloading</li>
+                                    <li>Standard packing for all goods</li>
+                                    <li>Furniture disassembly and reassembly</li>
+                                    <li>Unpacking and re-arrangement of electric and furniture items</li>
+                                </ul>
+                            </div> 
+                        </div>
+                    </div>
+        
+        
+                    <div class="bhk_bodys">
+                        <div class="bhk_head">
+                            <img src="https://cdn.dribbble.com/users/283883/screenshots/3583787/lite_still_2x.gif?resize=400x300&vertical=center" alt="">
+                            <div class="bhk_model">
+                                <p>Lite</p>
+                                <p>₹ 4900.00</p>
+                            </div>
+                            <p class="bhk_select" id="pop2_select3" onclick="typeOfService(3)">Select</p>
+                        </div>
+                        <div class="bhk_body">
+                            <div class="points">
+                                <ul>
+                                    <li>Upto 20 Kms between pickup and drop</li>
+                                    <li>Door to Door Loading, Transportation and Unloading</li>
+                                    <li>Packing for electric appliances only</li>
+                                    <li>Furniture disassembly and reassembly (Optional)</li>
+                                </ul>
+                            </div> 
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+
+
+        </div>
+            
+
+              <div class="modal-footer">
+                <button class="btn btn-primary" data-bs-target="#exampleModalToggle3" data-bs-toggle="modal" style=" border: none;">Proceed</button>
+              </div>
+
+              
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="exampleModalToggle3" aria-hidden="true" aria-labelledby="exampleModalToggleLabel3" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="border-radius: 30px; height: 500px;">
+        <div class="modal-header">
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="overflow: scroll;">
+          
+            <div class="pop_container">
+                <div id="pop3_sub_container1">
+                    <p class="step">Step 3/3</p>
+                     <p class="popup_title">YOUR Quote is here!</p>
+                </div>
+        
+                <div id="pop3_sub_container2">
+                    <div>
+                        <div id="estimated_fare">
+                            <p class="pop3_sub_headings">Estimated Fare</p>
+                            <p id="pop3_price"></p>
+                        </div>
+                        <div id="pop3_table">
+                            <table>
+                                <tbody>
+                                    <tr style="height: 20px;">
+                                        <td class="pop3_table_col">House Type</td>
+                                        <td class="pop3_table_col" id="house_type"></td>
+                                    </tr>
+                                    <tr style="height: 20px;">
+                                        <td class="pop3_table_col">Date Of Movement</td>
+                                        <td class="pop3_table_col" id="date_of_mov"></td>
+                                    </tr>
+                                    <tr style="height: 20px;">
+                                        <td class="pop3_table_col">Service</td>
+                                        <td class="pop3_table_col" id="service_bhk"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+        
+                    <div id="referral_container">
+                        <div>I have a Referral code</div>
+                        <div>Ask someone who used Porter's Packers & Movers <br>
+                            Get upto
+                            <span style="font-weight: 600; font-size: 14px;">25% discount</span>
+                            upon using their code
+                        </div>
+                        <div>
+                            <input id="promo_code" type="text" placeholder="Enter Here">
+                            <button id="pop3_apply">Apply</button>
+                        </div>
+                    </div>
+        
+                    <div id="included_services">
+                        <div>Included Services</div>
+                        <div class="points">
+                            <ul>
+                                <li>Upto 20 Kms between pickup and drop</li>
+                                <li>Door to Door Loading, Transportation and Unloading</li>
+                                <li>Standard packing for all goods</li>
+                                <li>Furniture disassembly and reassembly</li>
+                                <li>Quality Packing of Fragile Items</li>
+                            </ul>
+        
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" data-bs-target="#exampleModalToggle4" data-bs-toggle="modal">Request Callback</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="exampleModalToggle4" aria-hidden="true" aria-labelledby="exampleModalToggleLabel4" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="border-radius: 30px; height: 550px; overflow: scroll;">
+        <div class="modal-header">
+          
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="pop_container">
+              <div>
+                  <img style="width: 100%; margin-bottom: 50px;" src="https://www.manufacturingtodayindia.com/cloud/2023/04/12/New_Logo_-_Image_1_1920x1080.jpg" alt="">
+              </div>
+              <div style="text-align: center;">Porter will call you back within 1 hour to give an exact quote.</div>
+              <div style="text-align: center;">Thank you for choosing Porter!</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+         </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+<!-- end code    -->
+    </div>
+    </div>
+    <div class="text">
+        <h2>Relocate with<strong>Porter's Packers and Movers</strong></h2>
+        <p class="para">House shifting services that fits your budget!</p>
+    </div>
+    <div class="benefits">
+        <h3>Book Reliable and Express house shifting services online</h3>
+        <div class="hr"></div>
+        <img src="images\online-budeget.png" alt="">
+    </div>
+    <div class="porter-working">
+        <h3>How Porter Packers and Movers Work?</h3>
+        <div class="hr"></div>
+        <img src="images\poster.png" alt="">
+    </div>
+    <div class="benefits">
+        <h3>How much does packers and movers charge?</h3>
+        <div class="hr"></div>
+        <h4>Charges are inclusive of labour charge, transportation charge & packing charge.</h4>
+              <p>
+            Our packers and movers service starts at INR 1500, inclusive of transportation, packing, and labour charges. Prices may vary depending on your apartment size, distance of shifting, <br> quantity of goods to be transported and locality you are residing in. Road tax,toll, parking etc. are not included in the fare.</p> 
+        <img src="images\image 2.png">
+    </div>
+    <div class="benefits">
+        <h3>Our Happy Customers</h3>
+        <div class="hr"></div>
+        <div class="frame">
+            <img src="images\Frame 1 (1).png">
+        </div>
+    </div>
+
+    <div class="accorbody">
+        <h3>FREQUENTLY ASKED QUESTIONS</h3>
+        <div class="hr"></div>
+        <div class="accordion" id="accordionPanelsStayOpenExample">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="panelsStayOpen-headingOne">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#panelsStayOpen-collapseOne" aria-expanded="true"
+                        aria-controls="panelsStayOpen-collapseOne">
+                        How to attach Tata ace or any goods vehicle in Porter?
+                    </button>
+                </h2>
+                <div id="panelsStayOpen-collapseOne" class="accordion-collapse collapse show"
+                    aria-labelledby="panelsStayOpen-headingOne">
+                    <div class="accordion-body">
+                        Porter is an app based mini truck and bike booking service. Just log in, choose from a
+                        number of
+                        mini-truck options or 2-wheeler and book! Get a verified driver and vehicle with an ETA
+                        of under
+                        15 minutes.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="panelsStayOpen-headingTwo">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#panelsStayOpen-collapseTwo" aria-expanded="false"
+                        aria-controls="panelsStayOpen-collapseTwo">
+                        How to attach two wheeler in Porter?
+                    </button>
+                </h2>
+                <div id="panelsStayOpen-collapseTwo" class="accordion-collapse collapse"
+                    aria-labelledby="panelsStayOpen-headingTwo">
+                    <div class="accordion-body">
+                        1.Download Porter App <br>
+                        2.Select pick up and delivery destination. <br>
+                        3.Choose and rent from 2 wheeler and various mini trucks options (Tata Ace, Pickup 8ft,
+                        Pickup
+                        7ft, Tempo etc) <br>
+                        4.Vehicle arrives in under 15 minutes
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                        aria-controls="panelsStayOpen-collapseThree">
+                        Can I attach my tata ace on a monthly contract or rent mini trucks on monthly basis?
+                    </button>
+                </h2>
+                <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                    aria-labelledby="panelsStayOpen-headingThree">
+                    <div class="accordion-body">
+                        1.Sign into the Porter app. <br>
+                        2.Browse through the list of available vehicles (Tata Ace, Pickup 8ft, 2 wheeler etc)
+                        and pick
+                        the one that suits your moving needs. <br>
+                        3. Set your pick up and drop off location. <br>
+                        4.Enter a few additional details, apply coupons to get exciting discounts, and confirm
+                        your
+                        booking. <br>
+                        5.Sit back and relax- our verified driver partners and technology will do the rest.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                        aria-controls="panelsStayOpen-collapseThree">
+                        What documents and permits do I need to on-board Porter?
+                    </button>
+                </h2>
+                <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                    aria-labelledby="panelsStayOpen-headingThree">
+                    <div class="accordion-body">
+                        Yes, Porter provides intercity & interstate services as well. The intercity & interstate
+                        service
+                        allows you to deliver goods anywhere within 300 km radius from the city center.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                        aria-controls="panelsStayOpen-collapseThree">
+                        Does porter provide labour (loading/unloading) service?
+                    </button>
+                </h2>
+                <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                    aria-labelledby="panelsStayOpen-headingThree">
+                    <div class="accordion-body">
+                        Yes, Porter has lauched a new category called the "Driver-Helper" category, where the
+                        Driver-partner will help in loading and unloading facility. Our Driver-Partner will
+                        assist you
+                        in loading and unloading goods from the ground to the ground floor.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                        aria-controls="panelsStayOpen-collapseThree">
+                        What are charges for a porter truck and porter bike delivery service?
+                    </button>
+                </h2>
+                <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                    aria-labelledby="panelsStayOpen-headingThree">
+                    <div class="accordion-body">
+                        The charges for hiring a porter truck and porter bike are based on the number of
+                        kilometres
+                        travelled, type of vehicle and differs from locality to locality. You can also check the
+                        estimate tab on the Porter page to get an exact idea of your trip amount.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                        aria-controls="panelsStayOpen-collapseThree">
+                        Does Porter provide Packers and Movers services?
+                    </button>
+                </h2>
+                <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                    aria-labelledby="panelsStayOpen-headingThree">
+                    <div class="accordion-body">
+                        We have launched Packers and Movers services in Bangalore, Mumbai, Hyderabad, Pune and
+                        Chennai,
+                        and will be launching soon in other cities. To avail or enquire about this, call 4410
+                        4410 (add
+                        your city code).
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                        aria-controls="panelsStayOpen-collapseThree">
+                        Does Porter provide mini trucks like tata ace on monthly contract?
+                    </button>
+                </h2>
+                <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                    aria-labelledby="panelsStayOpen-headingThree">
+                    <div class="accordion-body">
+                        No, we do not provide mini trucks on fixed monthly contract. For business solutions by
+                        Porter,
+                        visit Porter for Enterprise page.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                        aria-controls="panelsStayOpen-collapseThree">
+                        Does Porter deliver laptop?
+                    </button>
+                </h2>
+                <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                    aria-labelledby="panelsStayOpen-headingThree">
+                    <div class="accordion-body">
+                        Yes, we happily deliver laptop, documents, gadgets, lunch boxes, forgotten keys, etc via
+                        Porter's two wheeler service.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                        aria-controls="panelsStayOpen-collapseThree">
+                        How long does it take to deliver?
+                    </button>
+                </h2>
+                <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                    aria-labelledby="panelsStayOpen-headingThree">
+                    <div class="accordion-body">
+                        The distance & traffic play a major role in determining the delivery time, but we
+                        guarantee same
+                        day delivery.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="footer">
+        <div class="knowus" style="color: white;">
+            <div id="know">
+                <h3 id="porter">PORTER</h3>
+                <ul class="porter">
+                    <li>Send anything</li>
+                    <li>anywhere</li>
+                    <li>anytime</li>
+                </ul>
+            </div>
+            <div id="know2">
+                <h3>Company</h3>
+                <ul>
+                    <li><a href="">About us</a></li>
+                    <li><a href="">offers</a></li>
+                    <li><a href="">Careers</a></li>
+                    <li><a href="">Blog</a></li>
+                </ul>
+            </div>
+            <div id="know3">
+                <h3>Services</h3>
+                <ul>
+                    <li><a href="Cab.html">Cab</a></li>
+                    <li><a href="index.html">City Tempo</a></li>
+                    <li><a href="enterprise.html">For Enterprise</a></li>
+                    <li><a href="packers.html">Packers & Movers</a></li>
+                </ul>
+            </div>
+            <div id="know3">
+                <h3>Support</h3>
+                <ul>
+                    <li>
+                        <a href="https://api.whatsapp.com/send?phone=919321144144&text=Hi%20Porter" target="_blank" rel="noopener noreferrer">
+                            Chat with us <i class="fab fa-whatsapp" style="color: #25D366;"></i>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="openSupportModal()">
+                            Need Help? <i class="fas fa-question-circle"></i>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="openTermsModal()">
+                            Terms of Service <i class="fas fa-file-alt"></i>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="openInsuranceModal()">
+                            Insurance FAQs <i class="fas fa-shield-alt"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div id="know4">
+                <h3>Download App</h3>
+                <div id="dowapp">
+                    <a href="https://play.google.com/store/apps/details?id=com.porter.app" target="_blank" rel="noopener noreferrer">
+                        <img id="img-1" src="https://www.freepnglogos.com/uploads/play-store-logo-png/play-store-logo-nisi-filters-australia-11.png" alt="Download from Play Store">
+                    </a>
+                    <a href="https://apps.apple.com/in/app/porter-delivery-app/id1455783640" target="_blank" rel="noopener noreferrer">
+                        <img id="img-2" src="https://www.logo.wine/a/logo/App_Store_(iOS)/App_Store_(iOS)-Badge-Logo.wine.svg" alt="Download from App Store">
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="knowus" style="color: white; cursor: pointer;">
+            <div id="know">
+                <h3>We are here</h3>
+                    <ul>
+                        <li onclick="setcity('mumbai')">Mumbai</li>
+                        <li onclick="setcity('ahmedabad')">Ahmedabad</li>
+                        <li onclick="setcity('lucknow')">Lucknow</li>
+                    </ul>
+                </div>
+                <div id="know2">
+                    <ul>
+                        <li onclick="setcity('delhi')">Delhi NCR</li>
+                        <li  onclick="setcity('jaipur')">Jaipur</li>
+                        <li onclick="setcity('coimbtore')">Coimbatore</li>
+                    </ul>
+                </div>
+                <div id="know3">
+                    <ul>
+                        <li onclick="setcity('banglore')">Bangalore</li>
+                        <li onclick="setcity('pune')">Pune</li>
+                        <li onclick="setcity('indore')">Indore</li>
+                    </ul>
+                </div>
+                <div id="know3">
+                    <ul>
+                        <li  onclick="setcity('hydrabad')">Hyderabad</li>
+                        <li  onclick="setcity('kolkata')">Kolkata</li>
+                        <li onclick="setcity('nagpur')">Nagpur</li>
+                    </ul>
+                </div>
+                <div id="know3">
+                    <ul>
+                        <li onclick="setcity('chennai')">Chennai</li>
+                        <li onclick="setcity('surat')">Surat</li>
+                        <li onclick="setcity('chandigarh')">Chandihgarh</li>
+                    </ul>
+            </div>
+        </div>
+        <div class="last-foot">
+            <div id="sociallink">
+                <a href="https://www.facebook.com/porterapp/" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-facebook"></i>
+                </a>
+                <a href="https://twitter.com/porterapp" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-twitter"></i>
+                </a>
+                <a href="https://www.youtube.com/c/PorterApp" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-youtube"></i>
+                </a>
+                <a href="https://www.instagram.com/porterapp/" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-instagram"></i>
+                </a>
+            </div>
+            
+            <div class="ladt-text">
+                <p>2025 Trackify Logistics Solutions Pvt. Ltd.
+                    CIN: U74999MH2014PTC306120</p>
+            </div>
+        </div>
+    </div>
+    <div class="screen-div">
+        <div class="track-order">
+            <div class="track-head">
+                <h3>Track Order</h3>
+                <img  class="close" src="./images/close-line.png" alt="" >
+            </div>
+            <div class="inputs">
+                <input type="text" placeholder="CRN">
+                <input type="text" placeholder="+91-">
+                <button>TRACK ORDER</button>
+            </div>
+            <div class="track-foot">
+                <p>For Packers & Movers related query, br
+                   <br> call us at <a>022 4410 4444</a></p>
+                <img src="./images/accept-call.png" alt="" class="caller-icon">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Support Modal -->
+<div class="modal fade" id="supportModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Need Help?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="support-options">
+                    <div class="support-option">
+                        <i class="fas fa-phone-alt"></i>
+                        <h4>Call Us</h4>
+                        <p>24/7 Customer Support</p>
+                        <a href="tel:+919321144144" class="btn btn-primary">Call 93211 44144</a>
+                    </div>
+                    <div class="support-option">
+                        <i class="far fa-envelope"></i>
+                        <h4>Email Us</h4>
+                        <p>We'll respond within 24 hours</p>
+                        <a href="mailto:support@porter.in" class="btn btn-primary">support@porter.in</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Terms of Service Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Terms of Service</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="terms-content">
+                    <h4>1. Service Terms</h4>
+                    <p>Porter provides logistics and transportation services subject to these terms and conditions...</p>
+                    <h4>2. User Responsibilities</h4>
+                    <p>Users are responsible for providing accurate information and ensuring proper packaging...</p>
+                    <h4>3. Pricing & Payment</h4>
+                    <p>All prices are inclusive of taxes. Payment must be made before service delivery...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Insurance FAQs Modal -->
+<div class="modal fade" id="insuranceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Insurance FAQs</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="faq-content">
+                    <div class="faq-item">
+                        <h4>What is covered under insurance?</h4>
+                        <p>Our insurance covers damage, loss, or theft during transit up to the declared value...</p>
+                    </div>
+                    <div class="faq-item">
+                        <h4>How do I make an insurance claim?</h4>
+                        <p>Contact our support team within 24 hours of delivery with relevant documentation...</p>
+                    </div>
+                    <div class="faq-item">
+                        <h4>What is the maximum coverage amount?</h4>
+                        <p>We provide coverage up to ₹10,000 for standard shipments and higher limits for premium services...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
+
+<script> var tracker = document.querySelector(".screen-div")
+    tracker.style.display = "none"
+
+    document.querySelector(".track-btn").addEventListener("click", function () {
+        console.log("click")
+        tracker.style.display = "block"
+    })
+
+    document.querySelector(".close").addEventListener("click", function () {
+        console.log("close")
+        tracker.style.display = "none"
+    })
+
+    window.addEventListener("load",()=>{
+        document.getElementById("src").addEventListener("input",()=>{
+            document.getElementById("src").style.border="1px solid black"
+            debouncing(main,'src','showsrc')
+        })
+
+        document.getElementById("des").addEventListener("input",()=>{
+            document.getElementById("src").style.border="1px solid black"
+            debouncing(main,'des','showdes')
+        })
+
+        document.getElementById("only").addEventListener("click",()=>{
+            myva()
+        })
+    })
+let srcval=async(x)=>{
+    let value=document.getElementById(x).value;
+    let res=await fetch(`https://api.geoapify.com/v1/geocode/autocomplete?text=${value}&format=json&limit=5&apiKey=faf6856ebd72424da06c7611025d1da6`)
+    let data=await res.json()
+    //console.log(data.results)
+    return data.results
+    // appendSrcdata(data.results)
+
+
+}
+let count=0;
+let appendSrcdata=(data,x,y)=>{
+    let statevalue=document.getElementById("optionvalue").value
+    document.getElementById(y).innerHTML="";
+    data.map((ele)=>{
+        //console.log(statevalue==ele.state)
+        if(ele.city==undefined||ele.state==undefined||ele.country==undefined)
+        {
+            console.log("hello")
+            return false
+        }
+        let box1=document.createElement("div")
+        box1.style.cursor="pointer";
+        box1.style.display="flex";
+        let p1=document.createElement("p")
+        let icon=document.createElement("i")
+        let view=document.createElement("view")
+        icon.setAttribute("class","fas fa-map-marker-alt")
+        view.append(icon)
+        p1.style.fontSize="15px";
+        p1.style.marginLeft="10px"
+        p1.innerText=`${ele.city}  ${ele.state}  ${ele.country}`
+        box1.append(view,p1)
+        box1.style.borderBottom="1px solid silver"
+        document.getElementById(y).append(box1)
+
+        box1.addEventListener("click",()=>{
+        
+        
+        if(statevalue==ele.state)
+        {
+            document.getElementById(x).value=ele.city
+            console.log(document.getElementById(x).value)
+            document.getElementById(y).style.display="none"
+            document.getElementById(x).style.border="1 px solid balck"
+            document.getElementById("outofbound").style.display="none"
+            document.getElementById("needsrc").style.display="none"
+            document.getElementById("needdes").style.display="none"
+            count=0;
+
+        }
+        else
+        {
+            document.getElementById(x).style.border="1px solid red"
+            let box22=document.createElement("div")
+            let p2=document.createElement("p")
+            p2.innerText="Location is not within city bounds"
+            p2.style.color="red";
+            box22.style.border="1px solid red";
+            box22.setAttribute("id","outofbound")
+            box22.style.display="block";
+            box22.append(p2)
+             document.body.append(box22)
+             document.getElementById("src11").append(box22)
+            count++
+        }
+        if(count>=2)
+        {
+            console.log(count)
+            alert("Please enter region within boundry")
+            window.location.reload();
+        }
+        
+        
+        })
+    })
+}
+
+
+let main=async(x,y)=>{
+
+    let srcdata =await srcval(x)
+    if(srcdata==undefined)
+    {
+        return false
+    }
+
+    appendSrcdata(srcdata,x,y)
+}
+
+let timerid;
+  function debouncing(data,x,y)
+    {
+        if(timerid!=undefined)
+        {
+            clearTimeout(timerid)
+        }
+        timerid=setTimeout(function(){
+            data(x,y)
+        },1000)
+    }
+
+
+    function myva()
+    {
+        console.log("hello")
+        let src=document.getElementById("src").value
+        let des=document.getElementById("des").value
+
+        if(src=="")
+        {
+            document.getElementById("src").style.border="1px solid red"
+        }
+        if(des=="")
+        {
+            document.getElementById("des").style.border="1px solid red"
+        }
+    }
+
+    function setcity(city){
+         localStorage.setItem("cityname",city)
+         window.location.href="cityobj.html"
+    }
+
+    // Add interactive features
+    document.addEventListener('DOMContentLoaded', function() {
+        // BHK selection
+        const bhkOptions = document.querySelectorAll('.bhk p');
+        bhkOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                bhkOptions.forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Service type selection
+        const serviceOptions = document.querySelectorAll('.bhk_select');
+        serviceOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                serviceOptions.forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Smooth transitions for modals
+        const modals = document.querySelectorAll('.modal');
+        modals.forEach(modal => {
+            modal.addEventListener('show.bs.modal', function() {
+                this.querySelector('.modal-content').style.opacity = '0';
+                setTimeout(() => {
+                    this.querySelector('.modal-content').style.opacity = '1';
+                }, 50);
+            });
+        });
+    });
+
+function openSupportModal() {
+    var supportModal = new bootstrap.Modal(document.getElementById('supportModal'));
+    supportModal.show();
+}
+
+function openTermsModal() {
+    var termsModal = new bootstrap.Modal(document.getElementById('termsModal'));
+    termsModal.show();
+}
+
+function openInsuranceModal() {
+    var insuranceModal = new bootstrap.Modal(document.getElementById('insuranceModal'));
+    insuranceModal.show();
+}
+
+// Add button interaction handling
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.entries');
+    const submitButton = document.getElementById('submit');
+    const inputs = form.querySelectorAll('input[required], select[required]');
+    
+    // Initially disable submit button
+    submitButton.disabled = true;
+
+    // Validation messages
+    const messages = {
+        name: {
+            required: 'Please enter your name',
+            invalid: 'Name should only contain letters'
+        },
+        mobile: {
+            required: 'Please enter your mobile number',
+            invalid: 'Please enter a valid 10-digit number'
+        },
+        src: {
+            required: 'Please enter pickup location'
+        },
+        des: {
+            required: 'Please enter drop location'
+        },
+        date: {
+            required: 'Please select a date'
+        },
+        city: {
+            required: 'Please select a city'
+        }
+    };
+
+    // Check form validity on any input change
+    function checkFormValidity() {
+        let isValid = true;
+        inputs.forEach(input => {
+            const field = input.id || input.name;
+            
+            // Check if field is empty
+            if (!input.value.trim()) {
+                isValid = false;
+                return;
+            }
+
+            // Mobile number validation
+            if (field === 'mobnum') {
+                const mobileRegex = /^[0-9]{10}$/;
+                if (!mobileRegex.test(input.value)) {
+                    isValid = false;
+                    return;
+                }
+            }
+
+            // Name validation
+            if (field === 'name') {
+                const nameRegex = /^[a-zA-Z\s]*$/;
+                if (!nameRegex.test(input.value)) {
+                    isValid = false;
+                    return;
+                }
+            }
+        });
+
+        // Enable/disable submit button based on form validity
+        submitButton.disabled = !isValid;
+    }
+
+    // Add input event listeners
+    inputs.forEach(input => {
+        const errorSpan = document.getElementById(`${input.id}-error`) || 
+                         document.createElement('span');
+        
+        input.addEventListener('input', function() {
+            // Clear error message
+            errorSpan.textContent = '';
+            errorSpan.classList.remove('show');
+            
+            // Validate field
+            const field = input.id || input.name;
+            
+            if (!input.value.trim()) {
+                errorSpan.textContent = messages[field].required;
+                errorSpan.classList.add('show');
+            } else if (field === 'mobnum') {
+                const mobileRegex = /^[0-9]{10}$/;
+                if (!mobileRegex.test(input.value)) {
+                    errorSpan.textContent = messages.mobile.invalid;
+                    errorSpan.classList.add('show');
+                }
+            } else if (field === 'name') {
+                const nameRegex = /^[a-zA-Z\s]*$/;
+                if (!nameRegex.test(input.value)) {
+                    errorSpan.textContent = messages.name.invalid;
+                    errorSpan.classList.add('show');
+                }
+            }
+
+            // Check overall form validity
+            checkFormValidity();
+        });
+
+        // Also check on blur
+        input.addEventListener('blur', function() {
+            if (!input.value.trim()) {
+                errorSpan.textContent = messages[input.id].required;
+                errorSpan.classList.add('show');
+            }
+            checkFormValidity();
+        });
+    });
+
+    // Form submission
+    submitButton.addEventListener('click', function(e) {
+        if (this.disabled) {
+            e.preventDefault();
+            return;
+        }
+
+        // If all validations pass, allow the modal to open
+        var modal = new bootstrap.Modal(document.getElementById('exampleModalToggle'));
+        modal.show();
+    });
+});
+
+// Add ripple effect
+function createRipple(event) {
+    const button = event.currentTarget;
+    const ripple = document.createElement('span');
+    const rect = button.getBoundingClientRect();
+    
+    const diameter = Math.max(rect.width, rect.height);
+    const radius = diameter / 2;
+    
+    ripple.style.width = ripple.style.height = `${diameter}px`;
+    ripple.style.left = `${event.clientX - rect.left - radius}px`;
+    ripple.style.top = `${event.clientY - rect.top - radius}px`;
+    ripple.classList.add('ripple');
+    
+    const existingRipple = button.querySelector('.ripple');
+    if (existingRipple) {
+        existingRipple.remove();
+    }
+    
+    button.appendChild(ripple);
+}
+
+document.getElementById('submit').addEventListener('click', createRipple);
+
+// House type configurations and functions
+const houseTypes = {
+    'few_items': {
+        title: 'Few Items',
+        image: 'https://4.imimg.com/data4/QB/LM/MY-13432983/1-bhk-flats.jpg',
+        items: '5-7 Items Approx*',
+        boxes: '3-5 Cartons'
+    },
+    '1RK': {
+        title: '1 RK Small',
+        image: 'https://4.imimg.com/data4/QB/LM/MY-13432983/1-bhk-flats.jpg',
+        items: '8-10 Items Approx*',
+        boxes: '5-7 Cartons'
+    },
+    '1bhk': {
+        title: '1 BHK Small',
+        image: 'https://4.imimg.com/data4/QB/LM/MY-13432983/1-bhk-flats.jpg',
+        items: '14 Items Approx*',
+        boxes: '10 Cartons'
+    },
+    '2bhk': {
+        title: '2 BHK',
+        image: 'https://www.group-satellite.com/aarambh/images/gallery/aarambh-malad-1-bhk-house-3D-layout.jpg',
+        items: '20-25 Items Approx*',
+        boxes: '15-18 Cartons'
+    },
+    '3bhk': {
+        title: '3 BHK',
+        image: 'https://www.group-satellite.com/aarambh/images/gallery/aarambh-malad-1-bhk-house-3D-layout.jpg',
+        items: '30-35 Items Approx*',
+        boxes: '20-25 Cartons'
+    }
+};
+
+function selectHouseSize(element) {
+        // Remove selected class from all buttons
+    document.querySelectorAll('.bhk p').forEach(btn => {
+            btn.classList.remove('selected');
+        });
+        
+    // Add selected class to clicked button
+    element.classList.add('selected');
+    
+    // Get the house type ID
+    const houseTypeId = element.id;
+    const houseConfig = houseTypes[houseTypeId];
+    
+    if (houseConfig) {
+        // Update the detailed view
+        updateDetailedView(houseConfig);
+    }
+}
+
+function updateDetailedView(config) {
+    // Update main container
+    const bhkContainer = document.querySelector('.bhk_container');
+    
+    // Create the updated content
+    const detailHtml = `
+        <div class="bhk_bodys">
+            <div class="bhk_head">
+                <img src="${config.image}" alt="${config.title}">
+                <p class="bhk_model">${config.title}</p>
+                <p class="bhk_select" onclick="house(1)">Select</p>
+            </div>
+            <div class="bhk_body">
+                <div class="bhk_body1">
+                    <img class="chair_img" src="https://cdn.decornation.in/wp-content/uploads/2020/07/EULANEW-1.jpg" alt="">
+                    <p>${config.items}</p>
+                    <img class="box_img" src="https://cdn.pixabay.com/photo/2013/07/12/17/46/box-152428_640.png" alt="">
+                    <p>${config.boxes} (2ft x 1.5ft x 1.5ft)</p>
+                </div>
+                <div class="included_items">Included Items</div> 
+            </div>
+        </div>
+    `;
+    
+    // Update the container with animation
+    bhkContainer.innerHTML = detailHtml;
+    const newDetail = bhkContainer.querySelector('.bhk_bodys');
+    newDetail.style.animation = 'fadeIn 0.3s ease-out forwards';
+}
+
+// Initialize on document load
+    document.addEventListener('DOMContentLoaded', function() {
+    // Add click handlers to house size buttons
+    document.querySelectorAll('.bhk p').forEach(button => {
+            button.addEventListener('click', function() {
+            selectHouseSize(this);
+            });
+        });
+        
+    // Add animation styles
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .bhk_bodys {
+            opacity: 0;
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    `;
+    document.head.appendChild(style);
+    
+    // Fix modal scroll issues
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        modal.addEventListener('hidden.bs.modal', function () {
+            document.body.style.overflow = 'auto';
+            document.body.style.paddingRight = '0';
+        });
+    });
+    });
+    </script>

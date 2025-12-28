@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmation</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Confirm Your Booking</h2>
+        <div class="booking-summary">
+            <img id="cab-image" src="" alt="Cab Image">
+            <h3 id="cab-name"></h3>
+            <p><strong>Customer:</strong> <span id="customer-name"></span></p>
+            <p><strong>Mobile:</strong> <span id="customer-mobile"></span></p>
+            <p><strong>Pickup:</strong> <span id="pickup-location"></span></p>
+            <p><strong>Dropoff:</strong> <span id="dropoff-location"></span></p>
+            <p><strong>Trip Type:</strong> <span id="trip-type-text"></span></p>
+            <p><strong>Payment Mode:</strong> <span id="payment-mode-text"></span></p>
+            <button id="confirm-booking">Confirm Booking</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const bookingDetails = JSON.parse(sessionStorage.getItem("bookingDetails"));
+
+            if (!bookingDetails) {
+                alert("No booking found!");
+                window.location.href = "cab.html";
+                return;
+            }
+
+            document.getElementById("cab-image").src = bookingDetails.cabImage;
+            document.getElementById("cab-name").textContent = bookingDetails.cabName;
+            document.getElementById("customer-name").textContent = bookingDetails.customerName;
+            document.getElementById("customer-mobile").textContent = bookingDetails.customerMobile;
+            document.getElementById("pickup-location").textContent = bookingDetails.pickupLocation;
+            document.getElementById("dropoff-location").textContent = bookingDetails.dropoffLocation;
+            document.getElementById("trip-type-text").textContent = bookingDetails.tripType;
+            document.getElementById("payment-mode-text").textContent = bookingDetails.paymentMethod;
+
+            document.getElementById("confirm-booking").addEventListener("click", function () {
+                sessionStorage.setItem("invoiceDetails", JSON.stringify(bookingDetails));
+                window.location.href = "invoice.html";
+            });
+        });
+    </script>
+</body>
+</html>

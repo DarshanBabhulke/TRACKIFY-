@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Porter - Book a Cab</title>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+  <link rel="stylesheet" href="Cab.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- Scripts -->
+  <script src="https://kit.fontawesome.com/a076d05399.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+  <script src="navbar.js"></script>
+  <script src="Cab.js"></script>
+
+  <style>
+    /* Live Chat Styling */
+    /* Modern Chatbot: left bottom, glassmorphism, floating button */
+    #chat-widget {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      right: auto;
+      top: auto;
+      transform: translateX(-50%);
+      width: 340px;
+      font-family: 'Poppins', sans-serif;
+      z-index: 50;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.25);
+      border-radius: 22px;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      max-height: min(520px, calc(100vh - 120px));
+      pointer-events: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: rgba(34, 40, 49, 0.7);
+    }
+    #chat-widget.collapsed {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6e48aa, #0e95ff 80%);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      right: auto;
+      top: auto;
+      transform: translateX(-50%);
+      cursor: pointer;
+      animation: float 4s ease-in-out infinite, hue-rotate 8s linear infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    #chat-widget.collapsed .chat-header {
+      height: 70px;
+      padding: 0;
+      justify-content: center;
+      background: transparent;
+      border-radius: 50%;
+      box-shadow: none;
+    }
+    #chat-widget.collapsed .header-title span,
+    #chat-widget.collapsed .close-btn {
+      display: none;
+    }
+    #chat-widget.collapsed .header-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+    #chat-widget.collapsed .header-title i {
+      font-size: 32px;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    .chat-header {
+      background: linear-gradient(135deg, #6e48aa, #0e95ff 80%);
+      color: white;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 2px 12px rgba(110, 72, 170, 0.08);
+    }
+    .chat-header .header-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .chat-header i {
+      font-size: 1.4em;
+      color: #fff;
+    }
+    .chat-header .close-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.7em;
+      cursor: pointer;
+      padding: 0;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: background 0.2s;
+    }
+    .chat-header .close-btn:hover {
+      background: rgba(255,255,255,0.12);
+      transform: rotate(90deg);
+    }
+    .notification-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: linear-gradient(45deg, #ff416c, #0e95ff);
+      color: white;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      box-shadow: 0 2px 10px rgba(14, 149, 255, 0.18);
+      border: 2px solid white;
+      animation: pulse-badge 2s infinite;
+    }
+    .notification-badge.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .chat-body {
+      background: rgba(255,255,255,0.85);
+      display: none;
+      height: 420px;
+      flex-direction: column;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+      backdrop-filter: blur(10px);
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: linear-gradient(135deg, rgba(240,245,255,0.7), rgba(240,255,255,0.7));
+      border-radius: 0 0 18px 18px;
+    }
+    .message {
+      padding: 13px 18px;
+      border-radius: 18px;
+      max-width: 80%;
+      word-wrap: break-word;
+      position: relative;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: all 0.3s;
+      font-size: 1.05em;
+    }
+    .message.user {
+      background: linear-gradient(135deg, #0e95ff, #6e48aa 80%);
+      color: white;
+      margin-left: auto;
+      border-bottom-right-radius: 6px;
+    }
+    .message.bot {
+      background: rgba(255,255,255,0.95);
+      color: #222;
+      margin-right: auto;
+      border-bottom-left-radius: 6px;
+      border: 1px solid #e8e8e8;
+      background: linear-gradient(135deg, #f5f7fa, #e8edf5);
+    }
+    .message.typing {
+      background: white;
+      color: #333;
+      margin-right: auto;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid #e8e8e8;
+      border-bottom-left-radius: 6px;
+    }
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      background: #0e95ff;
+      border-radius: 50%;
+      animation: typing-bounce 1s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(1) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(2) { animation-delay: 0.3s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing-bounce {
+      0%, 100% { transform: translateY(0); background: #0e95ff; }
+      50% { transform: translateY(-8px); background: #6e48aa; }
+    }
+    #chat-form {
+      display: flex;
+      padding: 15px;
+      border-top: 1px solid rgba(0,0,0,0.05);
+      background: rgba(255,255,255,0.95);
+      position: relative;
+      border-radius: 0 0 22px 22px;
+    }
+    #chat-form::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(to right, #6e48aa, #0e95ff);
+      animation: rainbow-border 4s linear infinite;
+      background-size: 200% 100%;
+    }
+    #chat-input {
+      flex: 1;
+      padding: 13px 15px;
+      border: 1.5px solid #d9d9d9;
+      border-radius: 20px;
+      margin-right: 10px;
+      outline: none;
+      font-size: 15px;
+      transition: all 0.3s;
+      background: rgba(255,255,255,0.8);
+    }
+    #chat-input:focus {
+      border-color: #0e95ff;
+      box-shadow: 0 0 0 3px rgba(14, 149, 255, 0.13);
+      background: white;
+    }
+    #chat-form button {
+      background: linear-gradient(135deg, #0e95ff, #6e48aa 80%);
+      border: none;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 2px 5px rgba(14, 149, 255, 0.13);
+      font-size: 1.2em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #chat-form button:hover {
+      background: linear-gradient(135deg, #6e48aa, #0e95ff 80%);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(14, 149, 255, 0.18);
+    }
+    #chat-form button i {
+      transition: transform 0.3s;
+    }
+    #chat-form button:hover i {
+      transform: translateX(3px);
+    }
+    @media screen and (max-width: 600px) {
+      #chat-widget, #chat-widget.collapsed {
+        width: calc(100vw - 30px);
+        max-width: 99vw;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        bottom: 10px;
+      }
+      #chat-widget.collapsed {
+        width: 60px;
+        height: 60px;
+      }
+    }
+
+    /* Place Suggestions Styling */
+    .location-input-container {
+      position: relative;
+      z-index: 1;
+    }
+
+    .suggestions-container {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 9999 !important;
+      display: none;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      margin-top: 5px;
+    }
+
+    .suggestion-item {
+      padding: 12px 15px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:hover {
+      background-color: rgba(110, 72, 170, 0.1);
+    }
+
+    .suggestion-item .main-text {
+      font-weight: 500;
+      color: #333;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .suggestion-item .secondary-text {
+      font-size: 0.85em;
+      color: #666;
+      display: block;
+    }
+
+    /* Additional mobile-friendly styles */
+    @media (max-width: 480px) {
+      .cab-container {
+        padding: 15px;
+      }
+      
+      .cab-container h1 {
+        font-size: 24px;
+        margin-bottom: 10px;
+      }
+      
+      .cab-container p {
+        font-size: 14px;
+        margin-bottom: 20px;
+      }
+      
+      .suggestions-container {
+        max-height: 150px;
+      }
+      
+      .suggestion-item {
+        padding: 10px 12px;
+      }
+      
+      .suggestion-item .main-text {
+        font-size: 14px;
+      }
+      
+      .suggestion-item .secondary-text {
+        font-size: 12px;
+      }
+    }
+
+    /* Force widget to be visible on any page size */
+    @media screen and (max-height: 600px) {
+      #chat-widget {
+        top: 50%;
+        transform: translateY(-50%);
+        left: 15px;
+        bottom: auto;
+      }
+      
+      #chat-widget .chat-body {
+        max-height: 300px;
+        height: auto;
+      }
+    }
+    
+    /* Ensure good display on small screens */
+    @media screen and (max-width: 600px) {
+      #chat-widget {
+        width: calc(100% - 60px);
+        max-width: 350px;
+        top: auto; /* On mobile, keep at bottom */
+        bottom: 15px;
+        left: 15px;
+        transform: none;
+      }
+    }
+    
+    #chat-widget.collapsed .chat-header {
+      height: 65px;
+      padding: 0;
+      justify-content: center;
+      background: transparent;
+    }
+    
+    #chat-widget.collapsed .header-title span,
+    #chat-widget.collapsed .close-btn {
+      display: none;
+    }
+    
+    #chat-widget.collapsed .header-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+    
+    #chat-widget.collapsed .header-title i {
+      font-size: 28px;
+      color: white;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .chat-header .header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .chat-header i {
+      font-size: 1.2em;
+    }
+    
+    .chat-header .close-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.5em;
+      cursor: pointer;
+      padding: 0;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease;
+    }
+    
+    .chat-header .close-btn:hover {
+      transform: rotate(90deg);
+    }
+
+    /* Additional styling to ensure navbar visibility */
+    body {
+      padding-top: 80px; /* Add padding to body to account for fixed navbar */
+    }
+    
+    #main-header {
+      visibility: visible !important; /* Force visibility */
+      opacity: 1 !important; /* Force opacity */
+      display: block !important; /* Force display */
+      z-index: 9999 !important; /* Highest z-index */
+      background-color: white !important; /* Solid background as fallback */
+    }
+    
+    /* Override any potential issues with the spacer div */
+    body > div:first-of-type {
+      margin-top: 0 !important; 
+    }
+    
+    /* Ensure main content doesn't overlap */
+    main {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* User profile icon color update */
+    #profile-link i {
+      color: white;
+    }
+
+    /* Notification dot should be more visible */
+    .notification-dot {
+      background-color: #ff416c;
+      box-shadow: 0 0 0 2px #333; /* Add border that matches header */
+    }
+    
+    /* Services Popup Menu Styling */
+    .nav-popup {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+      position: absolute;
+      min-width: 240px;
+      z-index: 1001;
+      overflow: hidden;
+    }
+    
+    .services-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 12px;
+    }
+    
+    .service-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 16px 12px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      background: #f8f9fa;
+      text-decoration: none;
+      color: #333;
+    }
+    
+    .service-option:hover {
+      background: rgba(110, 72, 170, 0.1);
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    .service-option i {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      color: #6e48aa;
+      transition: all 0.3s ease;
+    }
+    
+    .service-option:hover i {
+      transform: scale(1.1);
+    }
+    
+    .service-option span {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    
+    .standard-cab i {
+      color: #6e48aa;
+    }
+    
+    .premium-cab i {
+      color: #4facfe;
+    }
+    
+    .suv-cab i {
+      color: #ff9a9e;
+    }
+    
+    .luxury-cab i {
+      color: #ffc3a0;
+    }
+    
+    /* Responsive Services Options */
+    @media screen and (max-width: 480px) {
+      .services-options {
+        grid-template-columns: 1fr;
+        padding: 10px;
+      }
+      
+      .service-option {
+        padding: 12px 10px;
+        flex-direction: row;
+        justify-content: flex-start;
+        text-align: left;
+        gap: 12px;
+      }
+      
+      .service-option i {
+        font-size: 1.5rem;
+        margin-bottom: 0;
+      }
+    }
+
+    /* Modern Popup Block Styles for Booking Form */
+    .booking-form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 32px 24px 24px 24px;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 8px 32px rgba(123,97,255,0.08), 0 1.5px 8px #5ee7df11;
+      transition: box-shadow 0.3s;
+    }
+    .form-row {
+      display: flex;
+      gap: 18px;
+      width: 100%;
+    }
+    .form-group {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: #f7f7fa;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(123,97,255,0.06);
+      padding: 12px 14px 8px 14px;
+      margin-bottom: 0;
+      transition: box-shadow 0.25s, transform 0.25s, background 0.25s;
+      opacity: 0;
+      transform: translateY(24px);
+      animation: blockFadeIn 0.7s forwards;
+    }
+    @keyframes blockFadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .form-group:focus-within {
+      box-shadow: 0 6px 24px rgba(123,97,255,0.13), 0 2px 12px #5ee7df22;
+      background: #f0f2ff;
+      transform: scale(1.025);
+    }
+    .booking-form label {
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #333;
+      font-size: 1.05rem;
+    }
+    .booking-form input,
+    .booking-form select {
+      padding: 13px 12px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border 0.2s, box-shadow 0.2s;
+      width: 100%;
+      outline: none;
+      background: #fff;
+      color: #222;
+      margin-top: 2px;
+    }
+    .booking-form input:focus,
+    .booking-form select:focus {
+      border-color: #a3bffa;
+      box-shadow: 0 0 0 2px #a3bffa33;
+    }
+    .search-cab-btn {
+      margin-top: 18px;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #a3bffa, #f7f7fa);
+      color: #333;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 16px #a3bffa22;
+    }
+    .search-cab-btn:hover {
+      background: linear-gradient(135deg, #f7f7fa, #a3bffa);
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 8px 24px #a3bffa33;
+    }
+    @media (max-width: 800px) {
+      .booking-form {
+        padding: 18px 6vw 18px 6vw;
+        max-width: 98vw;
+      }
+      .form-row {
+        flex-direction: column;
+        gap: 12px;
+      }
+    }
+    @media (max-width: 600px) {
+      .booking-form {
+        padding: 10px 2vw 10px 2vw;
+        border-radius: 10px;
+      }
+      .search-cab-btn {
+        font-size: 1rem;
+        padding: 12px 0;
+      }
+    }
+
+    /* Enhanced Booking Confirmation Block */
+    .booking-confirmation {
+      display: none;
+      margin: 0 auto 32px auto;
+      max-width: 340px;
+      background: linear-gradient(135deg, #f7f7fa 60%, #e9f0ff 100%);
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(123,97,255,0.10), 0 1.5px 8px #5ee7df22;
+      padding: 18px 12px 16px 12px;
+      position: relative;
+      overflow: hidden;
+      font-size: 0.97rem;
+    }
+    .booking-confirmation h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .booking-confirmation .checkmark-animate {
+      color: #5ee7df;
+      font-size: 2.5rem;
+      margin-right: 8px;
+      filter: none; /* Remove drop-shadow if it looks animated */
+      /* No animation or transition */
+    }
+    .booking-confirmation .divider {
+      width: 60px;
+      height: 4px;
+      background: linear-gradient(90deg, #7b61ff, #5ee7df, #ff6f91);
+      border-radius: 2px;
+      margin: 18px auto 18px auto;
+      opacity: 0.7;
+    }
+    .booking-confirmation p {
+      color: #444;
+      font-size: 1.08rem;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .booking-confirmation .confirmation-card {
+      background: rgba(255,255,255,0.92);
+      border-radius: 10px;
+      box-shadow: 0 1px 6px #7b61ff11;
+      padding: 10px 6px;
+      margin: 0 auto 10px auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .booking-confirmation .cab-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .booking-confirmation #cab-image {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      box-shadow: 0 1px 4px #5ee7df22;
+    }
+    .booking-confirmation .cab-details h3 {
+      font-size: 1rem;
+      margin-bottom: 2px;
+      color: #7b61ff;
+      font-weight: 600;
+    }
+    .booking-confirmation .cab-details p {
+      font-size: 0.93rem;
+      margin: 1px 0;
+      color: #333;
+    }
+    .booking-confirmation .invoice-btn {
+      background: #111;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.97rem;
+      margin-top: 6px;
+      box-shadow: 0 1px 6px #eee;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .booking-confirmation .invoice-btn:hover {
+      background: #222;
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 6px 20px #2223;
+    }
+    @media (max-width: 600px) {
+      .booking-confirmation {
+        padding: 16px 4vw 16px 4vw;
+        border-radius: 12px;
+        max-width: 99vw;
+      }
+      .booking-confirmation .confirmation-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 12px 6px;
+      }
+    }
+
+    /* Add these animations to your existing styles */
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideOut {
+      from {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+    }
+
+    /* Update booking confirmation styles */
+    .booking-confirmation {
+      transition: all 0.5s ease-out;
+    }
+
+    .booking-confirmation .confirmation-card {
+      transition: all 0.3s ease-out;
+    }
+
+    .booking-confirmation .confirmation-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 24px rgba(123,97,255,0.15);
+    }
+
+    .chat-message-appear {
+      animation: chatMessageAppear 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    @keyframes chatMessageAppear {
+      0% {
+        opacity: 0;
+        transform: translateY(24px) scale(0.98);
+      }
+      60% {
+        opacity: 1;
+        transform: translateY(-4px) scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Modern GPS-style Map Enhancements */
+    .modern-map-card {
+      background: rgba(255,255,255,0.18);
+      border-radius: 24px;
+      box-shadow: 0 8px 32px rgba(31,38,135,0.18), 0 1.5px 8px #5ee7df11;
+      padding: 0 0 24px 0;
+      margin: 0 auto;
+      max-width: 1200px;
+      position: relative;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255,255,255,0.22);
+      overflow: hidden;
+    }
+    .modern-map-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(90deg, #0e95ff 0%, #6e48aa 100%);
+      color: #fff;
+      padding: 18px 28px;
+      border-radius: 24px 24px 0 0;
+      font-size: 1.15em;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 12px rgba(14,149,255,0.08);
+    }
+    .modern-map-header i {
+      font-size: 1.5em;
+      color: #fff;
+      filter: drop-shadow(0 2px 6px #0e95ff88);
+    }
+    #map {
+      width: 100%;
+      height: 450px;
+      border-radius: 18px;
+      box-shadow: 0 4px 24px rgba(14,149,255,0.13);
+      margin: 0 auto;
+      border: 2px solid rgba(14,149,255,0.10);
+    }
+    /* Leaflet controls modern look */
+    .leaflet-control-zoom, .leaflet-bar {
+      border-radius: 12px !important;
+      box-shadow: 0 2px 8px rgba(14,149,255,0.10) !important;
+      overflow: hidden !important;
+      background: rgba(255,255,255,0.85) !important;
+      border: 1.5px solid #e0e7ef !important;
+    }
+    .leaflet-control-zoom-in, .leaflet-control-zoom-out {
+      font-size: 1.3em !important;
+      color: #0e95ff !important;
+      background: transparent !important;
+      border: none !important;
+      transition: background 0.2s;
+    }
+    .leaflet-control-zoom-in:hover, .leaflet-control-zoom-out:hover {
+      background: #e6f0fa !important;
+      color: #6e48aa !important;
+    }
+    /* Responsive for map card */
+    @media (max-width: 1300px) {
+      .modern-map-card { max-width: 99vw; }
+    }
+    @media (max-width: 600px) {
+      .modern-map-header { font-size: 1em; padding: 12px 10px; }
+      #map { height: 300px; border-radius: 12px; }
+      .modern-map-card { border-radius: 12px; }
+    }
+
+    /* Modern Route Instructions Panel (Leaflet Routing Machine) */
+    .leaflet-routing-container {
+      background: rgba(255,255,255,0.75) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 22px !important;
+      box-shadow: 0 8px 32px rgba(31,38,135,0.10), 0 1.5px 8px #5ee7df11;
+      border: 1.5px solid rgba(14,149,255,0.10) !important;
+      font-family: 'Poppins', sans-serif !important;
+      color: #222 !important;
+      padding: 18px 24px 18px 24px !important;
+      margin: 18px 0 18px 0 !important;
+      max-width: 420px;
+    }
+    .leaflet-routing-container h2, .leaflet-routing-container h3 {
+      font-size: 1.18em !important;
+      font-weight: 700 !important;
+      color: #0e95ff !important;
+      margin-bottom: 8px !important;
+      letter-spacing: 0.2px;
+    }
+    .leaflet-routing-alt {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .leaflet-routing-instructions {
+      font-size: 1em !important;
+      color: #222 !important;
+      line-height: 1.6 !important;
+    }
+    .leaflet-routing-summary {
+      font-size: 1.08em !important;
+      font-weight: 600 !important;
+      color: #222 !important;
+      margin-bottom: 10px !important;
+    }
+    .leaflet-routing-container table {
+      background: transparent !important;
+      border: none !important;
+      width: 100%;
+    }
+    .leaflet-routing-container tr {
+      border: none !important;
+    }
+    .leaflet-routing-container td {
+      padding: 2px 6px !important;
+      border: none !important;
+    }
+    /* Modernize popups */
+    .leaflet-popup-content-wrapper {
+      background: rgba(255,255,255,0.92) !important;
+      border-radius: 16px !important;
+      box-shadow: 0 4px 24px rgba(14,149,255,0.10) !important;
+      font-family: 'Poppins', sans-serif !important;
+      color: #222 !important;
+      border: 1.5px solid rgba(14,149,255,0.10) !important;
+    }
+    .leaflet-popup-tip {
+      background: rgba(255,255,255,0.92) !important;
+    }
+    /* Modern custom marker (SVG) */
+    .modern-cab-marker {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      box-shadow: 0 4px 16px rgba(14,149,255,0.18);
+      background: linear-gradient(135deg, #0e95ff 60%, #6e48aa 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #fff;
+    }
+    .modern-cab-marker svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+
+    /* Modern Map Section Background */
+    .modern-map-bg {
+      position: relative;
+      width: 100vw;
+      left: 50%;
+      right: 0;
+      transform: translateX(-50%);
+      min-height: 540px;
+      background: none;
+      overflow: visible;
+      z-index: 1;
+    }
+    .modern-map-bg > * {
+      position: relative;
+      z-index: 4;
+    }
+    /* Scrollable map area */
+    .modern-map-card {
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #6e48aa #e0e7ef;
+      background: linear-gradient(120deg, rgba(110,72,170,0.13) 0%, rgba(14,149,255,0.10) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 28px;
+      border: 1.5px solid rgba(110,72,170,0.10);
+      box-shadow: 0 8px 32px rgba(31,38,135,0.10), 0 1.5px 8px #5ee7df11;
+      padding-bottom: 24px;
+    }
+    .modern-map-card::-webkit-scrollbar {
+      height: 10px;
+      background: #e0e7ef;
+      border-radius: 8px;
+    }
+    .modern-map-card::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #0e95ff 60%, #6e48aa 100%);
+      border-radius: 8px;
+    }
+    /* Scrollable route directions panel */
+    .leaflet-routing-container {
+      max-height: 350px !important;
+      overflow-y: auto !important;
+      scrollbar-width: thin;
+      scrollbar-color: #6e48aa #e0e7ef;
+    }
+    .leaflet-routing-container::-webkit-scrollbar {
+      width: 8px;
+      background: #e0e7ef;
+      border-radius: 8px;
+    }
+    .leaflet-routing-container::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #0e95ff 60%, #6e48aa 100%);
+      border-radius: 8px;
+    }
+    /* Responsive for map bg */
+    @media (max-width: 600px) {
+      .modern-map-bg { min-height: 350px; }
+    }
+  </style>
+  
+  <!-- Modern Navbar Styles -->
+  <style>
+    /* Modern Navbar Styling */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1001;
+      transition: all 0.3s ease;
+      background: #333; /* Dark background */
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.3); /* Darker shadow */
+    }
+
+    header.scrolled {
+      background: #222; /* Even darker when scrolled */
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); /* Stronger shadow when scrolled */
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 5%;
+      transition: all 0.4s ease;
+      max-width: 1400px;
+      margin: 0 auto;
+      position: relative; /* Ensure relative positioning */
+    }
+
+    /* Add a colorful top border */
+    .navbar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(to right, #ff3e9d, #0e95ff, #10dd7b);
+      z-index: 1002;
+    }
+
+    header.scrolled .navbar {
+      padding: 0.8rem 5%;
+    }
+
+    .logo {
+      font-size: 2rem; /* Larger font */
+      font-weight: 800; /* Bolder font */
+      color: white; /* White logo text */
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      position: relative;
+      transition: all 0.3s;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.3); /* Enhanced shadow for contrast */
+    }
+
+    .logo::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 4px;
+      bottom: -5px;
+      left: 0;
+      background: linear-gradient(to right, #ff3e9d, #0e95ff, #10dd7b);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.4s cubic-bezier(0.86, 0, 0.07, 1);
+      border-radius: 2px;
+    }
+
+    .logo:hover {
+      color: #f0f0f0; /* Slightly darker on hover */
+      transform: translateY(-2px);
+    }
+
+    .logo:hover::before {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links li {
+      position: relative;
+    }
+
+    .nav-links a {
+      color: white; /* White text */
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.05rem; /* Slightly larger */
+      transition: all 0.3s;
+      position: relative;
+      padding: 0.6rem 0;
+      letter-spacing: 0.3px; /* Better letter spacing */
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 3px; /* Thicker underline */
+      bottom: 0;
+      left: 0;
+      background: linear-gradient(120deg, #6e48aa, #9e5594);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+    }
+
+    .nav-links a:hover {
+      color: #f0f0f0; /* Slightly darker on hover */
+    }
+
+    .nav-links a:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    /* Button styling - more prominent */
+    .nav-btn {
+      background: white;
+      border: none;
+      color: #6e48aa; /* Purple text */
+      padding: 0.8rem 1.7rem;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(110, 72, 170, 0.2), transparent);
+      transition: 0.5s;
+    }
+
+    .nav-btn:hover {
+      background: #f0f0f0; /* Slightly grey on hover */
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .nav-btn i {
+      font-size: 1.1rem; /* Larger icon */
+      transition: transform 0.3s ease;
+    }
+
+    .nav-btn:hover i {
+      transform: translateX(3px);
+    }
+
+    /* Mobile Menu */
+    .hamburger {
+      display: none;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 8px;
+      z-index: 1002;
+      position: relative;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+    }
+
+    .hamburger:hover {
+      background: rgba(110, 72, 170, 0.1);
+    }
+
+    .hamburger span {
+      display: block;
+      width: 28px;
+      height: 3px;
+      background: white; /* White hamburger lines */
+      margin: 5px 0;
+      border-radius: 3px;
+      transition: all 0.3s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1); /* Add shadow for visibility */
+    }
+
+    /* Notification dot */
+    .notification-dot {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 8px;
+      height: 8px;
+      background-color: #ff416c;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 65, 108, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(255, 65, 108, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 65, 108, 0); }
+    }
+
+    /* Enhanced User profile dropdown */
+    .user-profile {
+      position: relative;
+    }
+
+    .profile-dropdown {
+      position: absolute;
+      top: 150%;
+      right: 0;
+      background: #f6f4fd;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(110, 72, 170, 0.2);
+      min-width: 250px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(15px);
+      transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+      z-index: 1000;
+      overflow: hidden;
+      padding: 0;
+      border: 1px solid rgba(110, 72, 170, 0.1);
+    }
+    
+    .user-profile-header {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background-color: white;
+    }
+    
+    .user-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #8e44ad;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    
+    .user-info {
+      flex: 1;
+      overflow: hidden;
+    }
+    
+    .user-name {
+      font-weight: 700;
+      color: #333;
+      font-size: 18px;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .user-email {
+      color: #666;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-profile:hover .profile-dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-menu-items {
+      padding: 8px 0;
+    }
+
+    .dropdown-item {
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #663399;
+      text-decoration: none;
+      transition: all 0.2s;
+      position: relative;
+      font-weight: 500;
+    }
+
+    .dropdown-item:hover {
+      background: rgba(110, 72, 170, 0.08);
+    }
+    
+    .dropdown-item.active {
+      background: rgba(110, 72, 170, 0.12);
+      font-weight: 600;
+    }
+    
+    .dropdown-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: #663399;
+      border-radius: 0 2px 2px 0;
+    }
+
+    .dropdown-item i {
+      font-size: 1.2rem;
+      color: #663399;
+      width: 24px;
+      text-align: center;
+    }
+    
+    .dropdown-divider {
+      height: 8px;
+      background-color: #f6f4fd;
+      border: none;
+    }
+    
+    .badge {
+      background: #663399;
+      color: white;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      margin-left: auto;
+      font-weight: 600;
+    }
+    
+    .badge.red {
+      background: #e74c3c;
+    }
+    
+    /* Responsive adjustments for profile dropdown */
+    @media screen and (max-width: 768px) {
+      .profile-dropdown {
+        position: fixed;
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        min-width: 100%;
+        max-height: 70vh;
+        overflow-y: auto;
+        border-radius: 20px 20px 0 0;
+        transform: translateY(100%);
+        box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.2);
+        z-index: 1100;
+      }
+      
+      .user-profile.open .profile-dropdown {
+        transform: translateY(0);
+        opacity: 1;
+        visibility: visible;
+      }
+      
+      .dropdown-item {
+        padding: 16px 20px;
+      }
+      
+      .user-profile-header {
+        padding: 20px;
+      }
+      
+      /* Add a drag indicator */
+      .profile-dropdown::before {
+        content: '';
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 5px;
+        background: rgba(0, 0, 0, 0.1);
+        border-radius: 3px;
+      }
+      
+      .user-profile:hover .profile-dropdown {
+        opacity: 0;
+        visibility: hidden;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Modern Navbar -->
+  <header id="main-header"> 
+    <nav class="navbar">
+      <a href="index.html" class="logo">
+        <i class="fas fa-taxi" style="margin-right: 10px; color: white;"></i>PORTER CAB
+      </a> 
+      
+      <button class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="contact.html">Contact</a></li>
+       
+        <li>
+          <button class="nav-btn" id="book-now-btn">
+            <i class="fas fa-car"></i> Book Now
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <div class="cab-container" id="cab-container">
+      <h1>Book Your Cab with Porter</h1>
+      <p>Choose your ride and enjoy a comfortable journey.</p>
+
+      <!-- Booking Form -->
+      <div class="booking-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="name">Your Name</label>
+            <input type="text" id="name" placeholder="Enter Your Name" required>
+          </div>
+          <div class="form-group">
+            <label for="mobile">Mobile Number</label>
+            <input type="text" id="mobile" placeholder="Mobile Number" required>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="pickup">Pickup Location</label>
+          <div class="location-input-container">
+            <input type="text" id="pickup" placeholder="Enter Pickup Location" required autocomplete="on">
+            <div id="pickup-suggestions" class="suggestions-container"></div>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="dropoff">Dropoff Location</label>
+          <div class="location-input-container">
+            <input type="text" id="dropoff" placeholder="Enter Dropoff Location" required autocomplete="on">
+            <div id="dropoff-suggestions" class="suggestions-container"></div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="trip-type">Trip Type</label>
+            <select id="trip-type">
+              <option value="one-way">One-Way</option>
+              <option value="round-trip">Round-Trip</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="payment-method">Payment Method</label>
+            <select id="payment-method">
+              <option value="cash">Cash</option>
+              <option value="card">Credit/Debit Card</option>
+              <option value="upi">UPI</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="search-cab-btn">
+          <i class="fas fa-search"></i> Search Available Cabs
+        </button>
+      </div>
+
+      <!-- Cab List -->
+      <div class="cab-list" id="cab-list">
+        <!-- Dynamically Generated Cab Cards -->
+      </div>
+
+      <!-- Booking Confirmation -->
+      <div class="booking-confirmation">
+        <h2><span class="checkmark-animate"><i class="fas fa-check-circle"></i></span>Booking Confirmed!</h2>
+        <div class="divider"></div>
+        <p>Thank you for choosing Porter.<br>Your cab is on its way!</p>
+        <div class="confirmation-card">
+          <div class="cab-info">
+            <img id="cab-image" src="" alt="Cab Image">
+            <div class="cab-details">
+              <h3 id="cab-name"></h3>
+              <p><strong>Name:</strong> <span id="customer-name"></span></p>
+              <p><strong>Mobile:</strong> <span id="customer-mobile"></span></p>
+              <p><strong>Pickup:</strong> <span id="pickup-location"></span></p>
+              <p><strong>Dropoff:</strong> <span id="dropoff-location"></span></p>
+              <p><strong>Trip Type:</strong> <span id="trip-type-text"></span></p>
+              <p><strong>Distance:</strong> <span id="distance"></span> km</p>
+              <p><strong>Price per km:</strong> ₹<span id="price-per-km"></span></p>
+              <p><strong>Total Fare:</strong> ₹<span id="total-fare"></span></p>
+              <p><strong>Payment Mode:</strong> <span id="payment-mode-text"></span></p>
+            </div>
+          </div>
+        </div>
+        <button class="invoice-btn" onclick="window.location.href='invoice.html'">
+          <i class="fas fa-file-invoice"></i> View Invoice
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Chat Widget -->
+  <div id="chat-widget">
+    <div class="chat-header">
+      <div class="header-title">
+        <i class="fas fa-robot"></i>
+        <span>Porter Cab Assistant</span>
+      </div>
+      <button class="close-btn">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="notification-badge"></div>
+    <div class="chat-body">
+      <div class="chat-messages"></div>
+      <form id="chat-form">
+        <input type="text" id="chat-input" placeholder="Type your message...">
+        <button type="submit">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Map Section -->
+  <section class="w3l-map py-5">
+    <div class="modern-map-bg">
+      <div class="container py-md-5 py-4">
+        <div class="modern-map-card">
+          <div class="modern-map-header">
+            <i class="fas fa-location-arrow"></i>
+            <span>Live GPS Cab Tracking</span>
+          </div>
+          <div id="map"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 Porter. All rights reserved.</p>
+  </footer>
+
+  <!-- Live Chat Script -->
+  <script>
+    // Chat bot knowledge base
+    const botKnowledge = {
+      booking: {
+        keywords: ['book', 'booking', 'reserve', 'cab', 'taxi', 'ride'],
+        responses: [
+          "To book a cab, please provide your pickup and drop-off locations in the form above. I'll help you find the best ride! 🚗",
+          "I can help you book a cab right away! Just enter your pickup and destination in the booking form. Need any help with that?",
+          "Booking a cab is easy! Fill in your details in the form above, and I'll guide you through the process. Where would you like to go?"
+        ]
+      },
+      pricing: {
+        keywords: ['price', 'cost', 'fare', 'rate', 'charge', 'money', 'pay'],
+        responses: [
+          "Our fares are calculated based on distance and cab type. Enter your locations to see exact pricing! 💰",
+          "I can help you check the fare. Just enter your pickup and drop locations in the form, and you'll see real-time pricing.",
+          "Prices vary based on distance and vehicle type. Would you like me to help you get a fare estimate?"
+        ]
+      },
+      payment: {
+        keywords: ['payment', 'pay', 'cash', 'card', 'upi', 'credit', 'debit'],
+        responses: [
+          "We accept multiple payment methods: Cash 💵, Cards 💳, and UPI 📱. You can choose your preferred option while booking.",
+          "Don't worry about payment! We support cash, all major cards, and UPI payments. Which would you prefer?",
+          "You can pay by cash, card, or UPI. All payment methods are secure and convenient!"
+        ]
+      },
+      location: {
+        keywords: ['where', 'location', 'pickup', 'drop', 'destination', 'address'],
+        responses: [
+          "You can enter any address or landmark in the pickup and drop-off fields. Need help finding a specific location? 🗺️",
+          "Our system accepts any valid address or landmark. You can also use your current location for pickup!",
+          "Just type your pickup and drop locations in the form above. I can help you verify the addresses if needed."
+        ]
+      },
+      cancellation: {
+        keywords: ['cancel', 'cancellation', 'refund'],
+        responses: [
+          "Need to cancel? No worries! You can cancel your booking anytime before the ride starts. Cancellation fees may apply depending on timing.",
+          "Cancellation is easy! Just go to your booking details and click 'Cancel Ride'. I can help you with the process.",
+          "To cancel a booking, access your ride details and select cancel. Want me to explain the cancellation policy?"
+        ]
+      },
+      support: {
+        keywords: ['help', 'support', 'assist', 'problem', 'issue', 'contact'],
+        responses: [
+          "I'm here to help! What specific assistance do you need? 🤝",
+          "I can help you with booking, pricing, payments, or any other concerns. What's on your mind?",
+          "Tell me what you need help with, and I'll guide you through it!"
+        ]
+      }
+    };
+
+    let chatHistory = [];
+    let isTyping = false;
+    let isChatOpen = false;
+    let unreadMessages = 0;
+    let hasAutoResponse = false;
+
+    function toggleChat() {
+      const chatBody = document.querySelector('.chat-body');
+      const chatHeader = document.querySelector('.chat-header');
+      const chatWidget = document.getElementById('chat-widget');
+      const notificationBadge = document.querySelector('.notification-badge');
+      
+      isChatOpen = !isChatOpen;
+      
+      if (isChatOpen) {
+        // Expand chat
+        chatWidget.classList.remove('collapsed');
+        setTimeout(() => {
+          chatBody.style.display = 'flex';
+          chatHeader.classList.remove('collapsed');
+        }, 150); // Short delay for smooth transition
+        
+        // Reset notification count and hide badge
+        unreadMessages = 0;
+        notificationBadge.classList.remove('show');
+        
+        // Auto welcome message when first opened
+        if (chatHistory.length === 0) {
+          setTimeout(() => {
+            appendMessage('bot', "Hi there! 👋 I'm Porter's virtual assistant. How can I help you today with your cab booking?");
+          }, 500);
+        }
+      } else {
+        // Collapse chat
+        chatBody.style.display = 'none';
+        chatHeader.classList.add('collapsed');
+        setTimeout(() => {
+          chatWidget.classList.add('collapsed');
+        }, 50);
+      }
+    }
+
+    function showTypingIndicator() {
+      if (!isTyping) {
+        isTyping = true;
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'message typing';
+        typingDiv.innerHTML = `
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        `;
+        document.querySelector('.chat-messages').appendChild(typingDiv);
+      }
+    }
+
+    function hideTypingIndicator() {
+      const typingIndicator = document.querySelector('.message.typing');
+      if (typingIndicator) {
+        typingIndicator.remove();
+      }
+      isTyping = false;
+    }
+
+    function getRandomResponse(responses) {
+      return responses[Math.floor(Math.random() * responses.length)];
+    }
+
+    function findRelevantResponses(message) {
+      const lowerMessage = message.toLowerCase();
+      let relevantResponses = [];
+      
+      // Check each category in botKnowledge
+      for (const category in botKnowledge) {
+        const { keywords, responses } = botKnowledge[category];
+        if (keywords.some(keyword => lowerMessage.includes(keyword))) {
+          relevantResponses.push(...responses);
+        }
+      }
+
+      // If no relevant responses found, provide a default response
+      if (relevantResponses.length === 0) {
+        relevantResponses = [
+          "I'm here to help! Could you please provide more details about what you need? 🤔",
+          "I want to assist you better. Could you clarify what you're looking for?",
+          "I'm not sure I understood completely. Could you rephrase your question?"
+        ];
+      }
+
+      return getRandomResponse(relevantResponses);
+    }
+
+    function appendMessage(sender, text) {
+      const chatMessages = document.querySelector('.chat-messages');
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `message ${sender}`;
+      msgDiv.textContent = text;
+      msgDiv.classList.add('chat-message-appear');
+      chatMessages.appendChild(msgDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      
+      // Add to chat history
+      chatHistory.push({ sender, text });
+      
+      // If it's a bot message and chat is closed, increment unread counter
+      if (sender === 'bot' && !isChatOpen) {
+        unreadMessages++;
+        updateNotificationBadge();
+      }
+      
+      // Auto-respond to keywords if no response was already given
+      if (sender === 'user' && !hasAutoResponse) {
+        const lowerMessage = text.toLowerCase();
+        
+        // Auto-suggest based on user input
+        if (!isTyping) {
+          if (lowerMessage.includes('location') || lowerMessage.includes('where')) {
+            setTimeout(() => {
+              showAutoSuggestion("Would you like me to help you find a location? You can type an address or landmark in the pickup/dropoff fields.");
+            }, 1000);
+          } else if (lowerMessage.includes('price') || lowerMessage.includes('cost')) {
+            setTimeout(() => {
+              showAutoSuggestion("I notice you're asking about pricing. Fill in your pickup and dropoff locations to see real-time pricing.");
+            }, 1000);
+          }
+        }
+      }
+      // Remove animation class after animation completes
+      setTimeout(() => {
+        msgDiv.classList.remove('chat-message-appear');
+      }, 500);
+    }
+    
+    function showAutoSuggestion(text) {
+      // Only show suggestion if user hasn't received a response yet
+      if (!hasAutoResponse) {
+        hasAutoResponse = true;
+        showTypingIndicator();
+        
+        setTimeout(() => {
+          hideTypingIndicator();
+          appendMessage('bot', text);
+          
+          // Reset auto-response flag after some time
+          setTimeout(() => {
+            hasAutoResponse = false;
+          }, 10000);
+        }, 1500);
+      }
+    }
+    
+    function updateNotificationBadge() {
+      const badge = document.querySelector('.notification-badge');
+      if (unreadMessages > 0) {
+        badge.textContent = unreadMessages > 9 ? '9+' : unreadMessages;
+        badge.classList.add('show');
+      } else {
+        badge.classList.remove('show');
+      }
+    }
+
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+
+    chatForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const userMessage = chatInput.value.trim();      
+      if (!userMessage) return;
+
+      // Add user message
+      appendMessage('user', userMessage);
+      chatInput.value = '';
+      
+      // Reset auto-response flag when user sends a message
+      hasAutoResponse = false;
+      
+      // Show small confetti burst
+      createConfetti();
+
+      // Show typing indicator
+      showTypingIndicator();
+
+      // Process message and get response with delay
+      setTimeout(() => {
+        hideTypingIndicator();
+        
+        // Get contextual response
+        const botResponse = findRelevantResponses(userMessage);
+        
+        // Add follow-up question based on context
+        let followUp = '';
+        if (userMessage.toLowerCase().includes('book')) {
+          followUp = "\n\nWould you like me to help you with the booking process?";
+        } else if (userMessage.toLowerCase().includes('price')) {
+          followUp = "\n\nShall I help you calculate the fare for your journey?";
+        }
+
+        appendMessage('bot', botResponse + followUp);
+      }, 1000 + Math.random() * 500); // Random delay between 1-1.5 seconds
+    });
+
+    // Create confetti effect
+    function createConfetti() {
+      const confettiContainer = document.createElement('div');
+      confettiContainer.className = 'confetti-container';
+      document.body.appendChild(confettiContainer);
+      
+      // Add confetti style if not already present
+      if (!document.querySelector('#confetti-style')) {
+        const style = document.createElement('style');
+        style.id = 'confetti-style';
+        style.textContent = `
+          .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+          }
+          
+          .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: #f06;
+            opacity: 0.7;
+            animation: fall linear forwards;
+          }
+          
+          @keyframes fall {
+            0% {
+              transform: translateY(0) rotate(0deg);
+              opacity: 0.7;
+            }
+            100% {
+              transform: translateY(100vh) rotate(360deg);
+              opacity: 0;
+            }
+          }
+        `;
+        document.head.appendChild(style);
+      }
+      
+      // Create confetti pieces
+      const colors = ['#f06', '#9f6', '#60f', '#fc0', '#0cf'];
+      const shapes = ['square', 'circle'];
+      
+      // Create 30 pieces of confetti around the send button
+      const button = document.querySelector('#chat-form button');
+      const rect = button.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      
+      for (let i = 0; i < 30; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        
+        // Random size
+        const size = Math.random() * 6 + 4;
+        confetti.style.width = `${size}px`;
+        confetti.style.height = `${size}px`;
+        
+        // Random position around button
+        const angle = Math.random() * Math.PI * 2;
+        const distance = Math.random() * 60 + 10;
+        const x = centerX + Math.cos(angle) * distance;
+        const y = centerY + Math.sin(angle) * distance;
+        
+        confetti.style.left = `${x}px`;
+        confetti.style.top = `${y}px`;
+        
+        // Random color
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        
+        // Random shape
+        const shape = shapes[Math.floor(Math.random() * shapes.length)];
+        if (shape === 'circle') {
+          confetti.style.borderRadius = '50%';
+        }
+        
+        // Random animation duration
+        const duration = Math.random() * 2 + 1;
+        confetti.style.animationDuration = `${duration}s`;
+        
+        // Add to container
+        confettiContainer.appendChild(confetti);
+        
+        // Remove after animation completes
+        setTimeout(() => {
+          confetti.remove();
+          if (!confettiContainer.children.length) {
+            confettiContainer.remove();
+          }
+        }, duration * 1000);
+      }
+    }
+
+    // Handle input field
+    chatInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.dispatchEvent(new Event('submit'));
+      }
+    });
+
+    // Initialize chat
+    document.addEventListener('DOMContentLoaded', () => {
+      const chatBody = document.querySelector('.chat-body');
+      const chatHeader = document.querySelector('.chat-header');
+      const closeBtn = document.querySelector('.close-btn');
+      const chatWidget = document.getElementById('chat-widget');
+      
+      // Fixed position on the left side - no dragging functionality
+      chatWidget.style.top = '50%';
+      chatWidget.style.transform = 'translateY(-50%)';
+      chatWidget.style.left = '30px';
+      chatWidget.style.right = 'auto';
+      chatWidget.style.bottom = 'auto';
+      
+      // Add dynamic reveal effect
+      const addDynamicEffects = () => {
+        // Add ripple effect to buttons
+        const addRippleEffect = (element) => {
+          element.addEventListener('click', function(e) {
+            const ripple = document.createElement('span');
+            const rect = element.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = `${size}px`;
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+            ripple.classList.add('ripple');
+            
+            // Remove existing ripples
+            const existingRipple = element.querySelector('.ripple');
+            if (existingRipple) {
+              existingRipple.remove();
+            }
+            
+            element.appendChild(ripple);
+            
+            // Remove ripple after animation
+            setTimeout(() => {
+              ripple.remove();
+            }, 600);
+          });
+        };
+        
+        // Add ripple effect to buttons
+        const sendButton = document.querySelector('#chat-form button');
+        if (sendButton) addRippleEffect(sendButton);
+        
+        // Add ripple style
+        const rippleStyle = document.createElement('style');
+        rippleStyle.textContent = `
+          .ripple {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            pointer-events: none;
+          }
+          
+          @keyframes ripple {
+            to {
+              transform: scale(4);
+              opacity: 0;
+            }
+          }
+        `;
+        document.head.appendChild(rippleStyle);
+      };
+      
+      // Add effects when chat opens/closes
+      const originalToggleChat = toggleChat;
+      toggleChat = function() {
+        const wasOpen = isChatOpen;
+        originalToggleChat();
+        
+        // Add open/close animations
+        if (!wasOpen) { // Opening
+          const messages = document.querySelectorAll('.chat-messages .message');
+          messages.forEach((message, index) => {
+            message.style.opacity = '0';
+            message.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+              message.style.transition = 'all 0.3s ease';
+              message.style.opacity = '1';
+              message.style.transform = 'translateY(0)';
+            }, 100 + (index * 100));
+          });
+        }
+      };
+      
+      // Call to add dynamic effects
+      setTimeout(addDynamicEffects, 500);
+      
+      chatBody.style.display = 'none';
+      chatHeader.classList.add('collapsed');
+      chatWidget.classList.add('collapsed');
+      
+      // Add CSS for floating animation
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes float {
+          0% { transform: translateY(0px); box-shadow: 0 5px 15px rgba(24, 144, 255, 0.3); }
+          50% { transform: translateY(-10px); box-shadow: 0 10px 25px rgba(24, 144, 255, 0.4); }
+          100% { transform: translateY(0px); box-shadow: 0 5px 15px rgba(24, 144, 255, 0.3); }
+        }
+        
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          20%, 60% { transform: translateX(-5px); }
+          40%, 80% { transform: translateX(5px); }
+        }
+        
+        #chat-widget.collapsed {
+          animation: float 4s ease-in-out infinite;
+        }
+      `;
+      document.head.appendChild(style);
+      
+      // Event listeners for chat toggling
+      chatHeader.addEventListener('click', (e) => {
+        if (!e.target.closest('.close-btn')) {
+          toggleChat();
+        }
+      });
+      
+      closeBtn.addEventListener('click', () => {
+        if (isChatOpen) toggleChat();
+      });
+      
+      // Auto-trigger chat prompt after 5 seconds if not opened yet
+      setTimeout(() => {
+        if (!isChatOpen && chatHistory.length === 0) {
+          const notificationBadge = document.querySelector('.notification-badge');
+          notificationBadge.textContent = "1";
+          notificationBadge.classList.add('show');
+          unreadMessages = 1;
+          
+          // Add a subtle shake animation to get attention
+          chatWidget.style.animation = 'shake 0.5s ease-in-out';
+          setTimeout(() => {
+            if (!isChatOpen) {
+              chatWidget.style.animation = 'float 4s ease-in-out infinite';
+            }
+          }, 500);
+        }
+      }, 5000);
+    });
+  </script>
+  
+  <!-- Navbar Functionality Script -->
+  <script>
+    // Navbar interaction functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      const header = document.querySelector('header');
+      const navLinks = document.querySelector('.nav-links');
+      const hamburger = document.querySelector('.hamburger');
+      const profileLink = document.getElementById('profile-link');
+      const userProfile = document.querySelector('.user-profile');
+      const bookNowBtn = document.getElementById('book-now-btn');
+      
+      // Ensure navbar is visible by default
+      header.style.visibility = 'visible';
+      header.style.opacity = '1';
+      
+      // Force browser to recognize the navbar
+      setTimeout(() => {
+        header.style.display = 'block';
+        
+        // Force a reflow
+        void header.offsetHeight;
+        
+        // Add scrolled class initially for better visibility
+        header.classList.add('scrolled');
+        
+        // Then remove after a delay to allow for animation if at top
+        if (window.scrollY < 50) {
+          setTimeout(() => {
+            header.classList.remove('scrolled');
+          }, 1000);
+        }
+      }, 100);
+      
+      // Scroll effect for navbar
+      window.addEventListener('scroll', function() {
+        if (window.scrollY > 50) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
+        }
+      });
+      
+      // Trigger scroll event on page load to properly set navbar state
+      window.dispatchEvent(new Event('scroll'));
+      
+      // Mobile menu toggle
+      hamburger.addEventListener('click', function() {
+        navLinks.classList.toggle('active');
+        header.classList.toggle('menu-open');
+        
+        // Add body overlay when menu is open
+        if (navLinks.classList.contains('active')) {
+          const overlay = document.createElement('div');
+          overlay.classList.add('menu-overlay');
+          overlay.style.position = 'fixed';
+          overlay.style.top = '0';
+          overlay.style.left = '0';
+          overlay.style.width = '100%';
+          overlay.style.height = '100%';
+          overlay.style.background = 'rgba(0,0,0,0.5)';
+          overlay.style.zIndex = '1000';
+          overlay.style.opacity = '0';
+          overlay.style.transition = 'opacity 0.3s ease';
+          document.body.appendChild(overlay);
+          
+          // Fade in overlay
+          setTimeout(() => {
+            overlay.style.opacity = '1';
+          }, 10);
+          
+          // Close menu when clicking on overlay
+          overlay.addEventListener('click', function() {
+            navLinks.classList.remove('active');
+            header.classList.remove('menu-open');
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+              overlay.remove();
+            }, 300);
+          });
+        } else {
+          // Remove overlay when closing menu
+          const overlay = document.querySelector('.menu-overlay');
+          if (overlay) {
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+              overlay.remove();
+            }, 300);
+          }
+        }
+      });
+      
+      // Mobile user profile dropdown toggle
+      if (window.innerWidth <= 768) {
+        profileLink.addEventListener('click', function(e) {
+          e.preventDefault();
+          userProfile.classList.toggle('open');
+        });
+      }
+      
+      // Book Now button special effect
+      bookNowBtn.addEventListener('mouseover', function() {
+        this.innerHTML = '<i class="fas fa-bolt" style="color: #6e48aa;"></i> Book Fast!';
+      });
+      
+      bookNowBtn.addEventListener('mouseout', function() {
+        this.innerHTML = '<i class="fas fa-car" style="color: #6e48aa;"></i> Book Now';
+      });
+      
+      bookNowBtn.addEventListener('click', function() {
+        // Smooth scroll to booking form
+        document.querySelector('.booking-form').scrollIntoView({ behavior: 'smooth' });
+        
+        // Flash effect on booking form
+        const bookingForm = document.querySelector('.booking-form');
+        bookingForm.style.transition = 'box-shadow 0.5s ease';
+        bookingForm.style.boxShadow = '0 0 20px 5px rgba(110, 72, 170, 0.5)';
+        
+        setTimeout(() => {
+          bookingForm.style.boxShadow = '';
+        }, 1500);
+      });
+    });
+  </script>
+
+  <!-- Add this to the script section to handle mobile menu -->
+  <script>
+    // Existing script content...
+    
+    // Add profile dropdown mobile handling
+    document.addEventListener('DOMContentLoaded', function() {
+      const profileLink = document.getElementById('profile-link');
+      const userProfile = document.querySelector('.user-profile');
+      
+      profileLink.addEventListener('click', function(e) {
+        if (window.innerWidth <= 768) {
+          e.preventDefault();
+          userProfile.classList.toggle('open');
+          
+          // Create overlay for mobile
+          if (userProfile.classList.contains('open')) {
+            const overlay = document.createElement('div');
+            overlay.className = 'profile-overlay';
+            overlay.style.position = 'fixed';
+            overlay.style.top = '0';
+            overlay.style.left = '0';
+            overlay.style.right = '0';
+            overlay.style.bottom = '0';
+            overlay.style.background = 'rgba(0,0,0,0.5)';
+            overlay.style.zIndex = '1050';
+            document.body.appendChild(overlay);
+            
+            overlay.addEventListener('click', function() {
+              userProfile.classList.remove('open');
+              overlay.remove();
+            });
+          } else {
+            const overlay = document.querySelector('.profile-overlay');
+            if (overlay) overlay.remove();
+          }
+        }
+      });
+    });
+  </script>
+
+  <!-- Add this to the script section to handle scroll on search button -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const bookingForm = document.querySelector('.booking-form');
+      const cabList = document.getElementById('cab-list');
+      const cabContainer = document.getElementById('cab-container');
+      const searchCabBtn = document.querySelector('.search-cab-btn');
+
+      if (bookingForm && searchCabBtn) {
+        bookingForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          // Validate fields
+          const name = document.getElementById('name').value.trim();
+          const mobile = document.getElementById('mobile').value.trim();
+          const pickup = document.getElementById('pickup').value.trim();
+          const dropoff = document.getElementById('dropoff').value.trim();
+          if (!name || !mobile || !pickup || !dropoff) {
+            alert('⚠ Please fill in all fields!');
+            return;
+          }
+          // Show cab list (if hidden)
+          if (cabList) {
+            cabList.style.display = 'flex';
+          }
+          // Geocode and show route on map
+          fetchCoordinatesAndShowRoute(pickup, dropoff);
+          // Scroll to cab container
+          setTimeout(() => {
+            cabContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            window.scrollBy(0, -60);
+          }, 200);
+        });
+      }
+    });
+
+    // Helper to geocode and show route
+    function fetchCoordinatesAndShowRoute(pickup, dropoff) {
+      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(pickup)}`)
+        .then(res => res.json())
+        .then(pickupData => {
+          if (!pickupData.length) throw new Error('Invalid pickup location');
+          const pickupCoords = [parseFloat(pickupData[0].lat), parseFloat(pickupData[0].lon)];
+          fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(dropoff)}`)
+            .then(res => res.json())
+            .then(dropoffData => {
+              if (!dropoffData.length) throw new Error('Invalid dropoff location');
+              const dropoffCoords = [parseFloat(dropoffData[0].lat), parseFloat(dropoffData[0].lon)];
+              // Show route and update distance
+              if (window.showRoute) {
+                window.showRoute(pickupCoords, dropoffCoords);
+              }
+            })
+            .catch(() => alert('❌ Invalid dropoff location! Please check address.'));
+        })
+        .catch(() => alert('❌ Invalid pickup location! Please check address.'));
+    }
+  </script>
+
+  <!-- Animate popup blocks on page load -->
+  <script>
+    window.addEventListener('DOMContentLoaded', function() {
+      const blocks = document.querySelectorAll('.booking-form .form-group');
+      blocks.forEach((block, i) => {
+        block.style.animationDelay = (0.1 + i * 0.1) + 's';
+      });
+    });
+  </script>
+
+  <!-- Confetti effect for booking confirmation -->
+  <script>
+    // Removed confetti effect for booking confirmation
+  </script>
+
+  <!-- Add this script section for handling booking confirmation -->
+  <script>
+    function showBookingConfirmation(bookingData) {
+      // Update all the fields in the confirmation card
+      document.getElementById('customer-name').textContent = bookingData.name || '';
+      document.getElementById('customer-mobile').textContent = bookingData.mobile || '';
+      document.getElementById('pickup-location').textContent = bookingData.pickup || '';
+      document.getElementById('dropoff-location').textContent = bookingData.dropoff || '';
+      document.getElementById('trip-type-text').textContent = bookingData.tripType || '';
+      document.getElementById('distance').textContent = bookingData.distance || '';
+      document.getElementById('price-per-km').textContent = bookingData.pricePerKm || '';
+      document.getElementById('total-fare').textContent = bookingData.totalFare || '';
+      document.getElementById('payment-mode-text').textContent = bookingData.paymentMethod || '';
+      document.getElementById('cab-name').textContent = bookingData.cabName || '';
+      document.getElementById('cab-image').src = bookingData.cabImage || '';
+
+      // Show the confirmation block with animation
+      const confirmationBlock = document.querySelector('.booking-confirmation');
+      confirmationBlock.style.display = 'block';
+      confirmationBlock.style.opacity = '0';
+      confirmationBlock.style.transform = 'translateY(20px)';
+      
+      // Trigger animation
+      setTimeout(() => {
+        confirmationBlock.style.transition = 'all 0.5s ease-out';
+        confirmationBlock.style.opacity = '1';
+        confirmationBlock.style.transform = 'translateY(0)';
+      }, 100);
+      
+      // Scroll to the confirmation
+      confirmationBlock.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      
+      // Add success message
+      const successMessage = document.createElement('div');
+      successMessage.className = 'success-message';
+      successMessage.innerHTML = `
+        <i class=\"fas fa-check-circle\"></i>
+        <span>Booking confirmed successfully!</span>
+      `;
+      successMessage.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #4CAF50;
+        color: white;
+        padding: 15px 25px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 1000;
+        animation: slideIn 0.5s ease-out;
+      `;
+      
+      document.body.appendChild(successMessage);
+      
+      // Remove success message after 3 seconds
+      setTimeout(() => {
+        successMessage.style.animation = 'slideOut 0.5s ease-out';
+        setTimeout(() => successMessage.remove(), 500);
+      }, 3000);
+    }
+
+    // Update the existing booking form submission handler
+    document.querySelector('.booking-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      // Get form values
+      const bookingData = {
+        name: document.getElementById('name').value.trim(),
+        mobile: document.getElementById('mobile').value.trim(),
+        pickup: document.getElementById('pickup').value.trim(),
+        dropoff: document.getElementById('dropoff').value.trim(),
+        tripType: document.getElementById('trip-type').value,
+        paymentMethod: document.getElementById('payment-method').value,
+        distance: '0', // This will be updated when route is calculated
+        pricePerKm: '15', // Default price per km
+        totalFare: '0', // This will be updated when route is calculated
+        cabName: 'Standard Cab', // Default cab name
+        cabImage: 'https://cdn-icons-png.flaticon.com/512/684/684908.png' // Default cab image
+      };
+
+      // Validate required fields
+      if (!bookingData.name || !bookingData.mobile || !bookingData.pickup || !bookingData.dropoff) {
+        alert('Please fill in all required fields');
+        return;
+      }
+
+      // Show the booking confirmation immediately with initial data
+      showBookingConfirmation(bookingData);
+
+      // Fetch coordinates and calculate route
+      fetchCoordinatesAndShowRoute(bookingData.pickup, bookingData.dropoff)
+        .then(({ distance, totalFare }) => {
+          // Update booking data with calculated values
+          bookingData.distance = distance;
+          bookingData.totalFare = totalFare;
+          
+          // Update the confirmation with final values
+          showBookingConfirmation(bookingData);
+          
+          // Store booking data in localStorage
+          localStorage.setItem('bookingDetails', JSON.stringify(bookingData));
+        })
+        .catch(error => {
+          console.error('Error calculating route:', error);
+          alert('Error calculating route. Please try again.');
+        });
+    });
+
+    // Helper function to fetch coordinates and calculate route
+    function fetchCoordinatesAndShowRoute(pickup, dropoff) {
+      return new Promise((resolve, reject) => {
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(pickup)}`)
+          .then(res => res.json())
+          .then(pickupData => {
+            if (!pickupData.length) throw new Error('Invalid pickup location');
+            const pickupCoords = [parseFloat(pickupData[0].lat), parseFloat(pickupData[0].lon)];
+            
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(dropoff)}`)
+              .then(res => res.json())
+              .then(dropoffData => {
+                if (!dropoffData.length) throw new Error('Invalid dropoff location');
+                const dropoffCoords = [parseFloat(dropoffData[0].lat), parseFloat(dropoffData[0].lon)];
+                
+                // Calculate distance using Haversine formula
+                const distance = calculateDistance(pickupCoords, dropoffCoords);
+                const pricePerKm = 15; // Default price per km
+                const totalFare = (distance * pricePerKm).toFixed(2);
+                
+                // Show route on map if map is available
+                if (window.showRoute) {
+                  window.showRoute(pickupCoords, dropoffCoords);
+                }
+                
+                resolve({ distance: distance.toFixed(1), totalFare });
+              })
+              .catch(reject);
+          })
+          .catch(reject);
+      });
+    }
+
+    // Haversine formula to calculate distance between two points
+    function calculateDistance(coords1, coords2) {
+      const R = 6371; // Earth's radius in km
+      const dLat = toRad(coords2[0] - coords1[0]);
+      const dLon = toRad(coords2[1] - coords1[1]);
+      const lat1 = toRad(coords1[0]);
+      const lat2 = toRad(coords2[0]);
+
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.sin(dLon/2) * Math.sin(dLon/2) * Math.cos(lat1) * Math.cos(lat2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c;
+    }
+
+    function toRad(degrees) {
+      return degrees * Math.PI / 180;
+    }
+  </script>
+
+  <!-- Add this JS after map initialization to use a modern SVG marker for the cab -->
+  <script>
+    // ... existing code ...
+    // Modern SVG marker for cab
+    const modernCabIcon = L.divIcon({
+      className: 'modern-cab-marker',
+      html: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="16" cy="16" r="16" fill="url(#paint0_linear)"/>
+        <defs>
+          <linearGradient id="paint0_linear" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#0e95ff"/>
+            <stop offset="1" stop-color="#6e48aa"/>
+          </linearGradient>
+        </defs>
+        <path d="M10 22v-2.5c0-.8.7-1.5 1.5-1.5h9c.8 0 1.5.7 1.5 1.5V22" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        <rect x="11" y="13" width="10" height="5" rx="2.5" fill="#fff"/>
+        <circle cx="13" cy="22" r="1.5" fill="#fff"/>
+        <circle cx="19" cy="22" r="1.5" fill="#fff"/>
+      </svg>`
+    });
+    // When adding the cab marker, use:
+    // L.marker([lat, lng], { icon: modernCabIcon }).addTo(map);
+    // ... existing code ...
+  </script>
+
+  <!-- Add this script section to update booking confirmation from localStorage -->
+  <script>
+    // Function to update booking confirmation from localStorage
+    function updateBookingConfirmationFromStorage() {
+      const bookingData = JSON.parse(localStorage.getItem('bookingDetails')) || {};
+      document.getElementById('customer-name').textContent = bookingData.name || '';
+      document.getElementById('customer-mobile').textContent = bookingData.mobile || '';
+      document.getElementById('pickup-location').textContent = bookingData.pickup || '';
+      document.getElementById('dropoff-location').textContent = bookingData.dropoff || '';
+      document.getElementById('trip-type-text').textContent = bookingData.tripType || '';
+      document.getElementById('distance').textContent = bookingData.distance || '';
+      document.getElementById('price-per-km').textContent = bookingData.pricePerKm || '';
+      document.getElementById('total-fare').textContent = bookingData.totalFare || '';
+      document.getElementById('payment-mode-text').textContent = bookingData.paymentMethod || '';
+      document.getElementById('cab-name').textContent = bookingData.cabName || '';
+      document.getElementById('cab-image').src = bookingData.cabImage || '';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRACKIFY</title>
+    <link rel="stylesheet" href="Styles\support.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:ital@1&family=Roboto+Serif:wght@600&family=Titillium+Web&family=Work+Sans:wght@500;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p"
+        crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/976e422f89.js" crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/976e422f89.js" crossorigin="anonymous"></script>
+
+    <style>
+        /* Updated Chatbot Styles for Bottom Positioning */
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;  /* Changed from top to bottom */
+            right: 20px;
+            z-index: 1000;
+            animation: floatAnimation 3s ease-in-out infinite;
+        }
+
+        @keyframes floatAnimation {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .chatbot-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #2B3990, #4B59B0);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(43, 57, 144, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chatbot-button::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2));
+            top: -50%;
+            left: -50%;
+            transform: rotate(45deg);
+            transition: all 0.3s ease;
+        }
+
+        .chatbot-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(43, 57, 144, 0.4);
+        }
+
+        .chatbot-button:hover::before {
+            top: 100%;
+            left: 100%;
+        }
+
+        .chatbot-window {
+            position: fixed;
+            bottom: 90px;  /* Changed from top to bottom */
+            right: 20px;
+            width: 380px;
+            height: 500px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(43, 57, 144, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: bottom right;
+            animation: slideInFromBottom 0.5s ease-out;
+        }
+
+        @keyframes slideInFromBottom {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .chatbot-header {
+            background: linear-gradient(145deg, #2B3990, #4B59B0);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chatbot-header h3 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: rgba(248, 249, 250, 0.9);
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 85%;
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 15px;
+            position: relative;
+            animation: messageAppear 0.3s ease-out;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes messageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            background: linear-gradient(145deg, #E8E8E8, #F5F5F5);
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+            color: #2B3990;
+        }
+
+        .bot-message {
+            background: linear-gradient(145deg, #2B3990, #4B59B0);
+            color: white;
+            border-bottom-left-radius: 5px;
+        }
+
+        .chatbot-input {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            border-top: 1px solid rgba(43, 57, 144, 0.1);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid rgba(43, 57, 144, 0.2);
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .chatbot-input input:focus {
+            border-color: #2B3990;
+            box-shadow: 0 0 0 3px rgba(43, 57, 144, 0.1);
+        }
+
+        .chatbot-input button {
+            background: linear-gradient(145deg, #2B3990, #4B59B0);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(43, 57, 144, 0.2);
+        }
+
+        .chatbot-input button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(43, 57, 144, 0.3);
+        }
+
+        /* Add these new styles */
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .clear-chat-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 5px;
+            transition: transform 0.2s;
+        }
+
+        .clear-chat-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 12px 16px;
+            background: linear-gradient(145deg, #2B3990, #4B59B0);
+            border-radius: 15px;
+            width: fit-content;
+            margin-bottom: 15px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-8px); }
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .message-action-btn {
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 2px 5px;
+            border-radius: 3px;
+            transition: background-color 0.2s;
+        }
+
+        .message-action-btn:hover {
+            background-color: rgba(0,0,0,0.1);
+        }
+
+        /* Add these new styles */
+        .welcome-message {
+            padding: 20px;
+            background: rgba(43, 57, 144, 0.1);
+            border-radius: 10px;
+            margin: 10px;
+        }
+
+        .welcome-message h4 {
+            margin: 0 0 15px 0;
+            color: #2B3990;
+        }
+
+        .welcome-message p {
+            margin: 10px 0;
+            color: #666;
+        }
+
+        .welcome-message ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .welcome-message a {
+            color: #2B3990;
+            text-decoration: none;
+        }
+
+        .welcome-message a:hover {
+            text-decoration: underline;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .modal-content h3 {
+            margin: 0 0 10px 0;
+            color: #2B3990;
+        }
+
+        .api-key-input {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .api-key-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+
+        .api-key-input button {
+            background: none;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 0 10px;
+            cursor: pointer;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-buttons button {
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .modal-buttons .save-btn {
+            background: #2B3990;
+            color: white;
+            border: none;
+        }
+
+        .modal-buttons button:not(.save-btn) {
+            background: white;
+            border: 1px solid #ddd;
+        }
+
+        .modal-footer {
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #666;
+            text-align: center;
+        }
+
+        .modal-footer a {
+            color: #2B3990;
+            text-decoration: none;
+        }
+
+        .modal-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .api-key-buttons {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .api-key-buttons .save-btn {
+            background: #2B3990;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+
+        .api-key-buttons .save-btn:hover {
+            background: #1f2b6b;
+        }
+
+        .api-key-help {
+            text-align: center;
+            margin: 15px 0 0 0;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .api-key-help a {
+            color: #2B3990;
+            text-decoration: none;
+        }
+
+        .api-key-help a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive Design Update */
+        @media (max-width: 480px) {
+            .chatbot-window {
+                width: calc(100% - 40px);
+                height: calc(100% - 120px);
+                bottom: 80px;  /* Changed from top to bottom */
+                right: 20px;
+            }
+
+            .chatbot-container {
+                bottom: 10px;  /* Adjusted for mobile */
+            }
+
+            .chatbot-button {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+        }
+
+        .suggestion-chips {
+            display: flex;
+            gap: 8px;
+            padding: 10px 15px;
+            overflow-x: auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-top: 1px solid rgba(43, 57, 144, 0.1);
+            scroll-behavior: smooth;
+        }
+
+        .suggestion-chip {
+            padding: 8px 16px;
+            background: linear-gradient(145deg, #F5F5F5, #E8E8E8);
+            border: none;
+            border-radius: 20px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            color: #2B3990;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .suggestion-chip:hover {
+            background: linear-gradient(145deg, #2B3990, #4B59B0);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(43, 57, 144, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <img src="./images/navbar full.png" alt="">
+    </div>
+    <div class="nav-2">
+        <div>
+            <div onclick="window.location.href='Cab.html'">CAB</div>
+            <div onclick="window.location.href='./index.html'">CITY TEMPO</div>
+            <div onclick="window.location.href='./packers.html'">PACKERS & MOVERS</div>
+            <div onclick="window.location.href='./driver.html'">DRIVER PARTNERS</div>
+            <div onclick="window.location.href='./enterprise.html'">FOR ENTERPRISE</div>
+        </div>
+        <div>
+            <p onclick="window.location.href='support.html'">Support</p>
+            <p class="track-btn"></p>
+        </div>
+    </div>
+
+    <div class="all">
+    <div id="support_container">
+        <div class="title">HELP CENTER</div>
+        <div class="head">Need assistance? We're happy to help, reach us out through the appropriate channels below.</div>
+    </div>
+
+    <!-- 1st div -->
+    <div class="supportcard">
+        <div class="supportcard1">
+            <div class="divforfirstbox">
+                <div class="divforimage"><img src="images\customer.png" alt="">
+                </div>
+                
+                
+                <div class="customer">
+                    <div class="customersupportdiv">CUSTOMER SUPPORT</div>
+                    <div class="customersupportdiv1">
+                        <a href="">Click here</a>
+                        <div class="customersupportdiv2">to read our FAQs</div>
+                    </div>
+
+                    
+                    <div class="customersupportdiv3">
+                        <div class="customersupportdiv4">For support with your bookings and other queries, email us at</div>
+                        <a class="mail" href="">info@porter.in</a>
+                        <div>or call us on</div>
+                        <a class="tel" href="">7777 7777</a>
+                        <div>(add your city code)</div>
+                    </div>
+                   
+                </div>
+            </div>
+           
+            
+        </div>
+
+
+        <!-- 2nd div -->
+        <div class="supportcard1">
+            <div class="divforfirstbox">
+                <div class="divforimage"><img src="images\packers.png" alt="">
+                </div>
+                
+                
+                <div class="customer">
+                    <div class="customersupportdiv">PACKERS AND MOVERS</div>  
+                                     
+                    <div class="Packers_movers">
+                        <div class="customersupportdiv4">For queries and support regarding your house shifting booking, email us at</div>
+                        <a class="mail" href="">info@porter.in</a>
+                        <div>or call us on</div>
+                        <a class="tel" href="">02244104444</a>
+                        <div>(add your city code)</div>
+                    </div>
+                   
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 3rd div-->
+            <div class="supportcard1">
+                <div class="divforfirstbox">
+                    <div class="divforimage"><img src="images/enterprise.png" alt="">
+                    </div>
+    
+                    
+                    <div class="customer">
+                        <div class="customersupportdiv">ENTERPRISE SERVICES</div>
+                        
+                        <div class="enterprices_services">
+                            <div class="customersupportdiv4">If you are an enterprise client and need trucks in bulk for your business,</div>
+                            <a class="mail" href="">Click here</a>
+                            <div>or mail us at</div>
+                            <a class="tel" href="">help@porter.in</a>
+                            <!-- <div>(add your city code)</div> -->
+                        </div>
+                       
+                    </div>
+                </div>
+            </div>
+        
+
+        <!-- 4th div    -->
+        <div class="supportcard1">
+                 <div class="divforfirstbox">
+                    <div class="divforimage"><img src="images/drivewithporter.png" alt="">
+                    </div>
+    
+                    
+                    <div class="customer">
+                        <div class="customersupportdiv">DRIVE WITH PORTER</div>
+                        
+                        <div class="drive_with_porter">
+                            <div class="customersupportdiv4">If you are an enterprise client and need trucks in bulk for your business,</div>
+                            <a class="link" href="">Click here</a>
+                            <div>or mail us at</div>
+                            <a class="tel" href="">7777 7777</a>
+                            <div>(add your city code)</div>
+                        </div>
+                       
+                    </div>
+                </div>
+        </div>
+
+
+        
+    </div>
+    <!-- offices places -->
+    <div class="city_offices_container">
+           <div class="ouroffices">
+               <div class="ouroffices2">
+                   <h2>OUR</h2>
+               </div>
+               <div class="ouroffices3">
+                   <h1>OFFICES</h1>
+               </div>
+           </div>
+
+
+           <div class="officeporter_container">
+               <div class="headoffice_porter">
+                   <h2>HEAD OFFICE</h2>
+                   <div class="bar"></div>
+                   <h2 class="bangloreoffice">Pune</h2>
+                   <div class="div_address"><p>Trackify Logistics Solutions Pvt. Ltd., City Vista Building A, Office No. 04&4A, 7th Floor, Sr No 54, Fountain Road, Bypass, Kharadi, Pune, Maharashtra 411014</p></div>
+                   <a class="direction" href="https://www.google.com/maps/place/Porter/@18.5611731,73.9425438,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x68f2df1e8cccafba!8m2!3d18.5611731!4d73.9447325?cid=7562352046612721594&_ga=2.197150447.1529486619.1635340065-297852569.1632890899&shorturl=1">GET DIRECTIONS</a>
+               </div>
+               
+
+               <div class="otheroffice">
+                   <div class="regional_offices">REGIONAL OFFICES
+                   </div>
+                   <div class="bar"></div>
+
+
+
+                   <!-- start -->
+                   <!-- 1st -->
+                   <div class="cities">
+                       <div class="address_div">
+
+                       <div class="support_office_container">
+                           <div class="mumbai">Mumbai</div>
+                           <div class="address">
+                             Trackify Logistics Solutions Pvt. Ltd., No. A - 501, A – 502, B – 504, B – 505 and B - 506, Universal Business Park, Chandivali Farm Road, Off. Saki Vihar Road, Andheri (East), Mumbai, Maharashtra - 400 072
+                           </div>
+                           <div class="office_direction"><a href="https://www.google.com/maps/place/Porter/@19.110377,72.8878963,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x888630703137afe1!8m2!3d19.110377!4d72.890085">GET DIRECTIONS</a></div>
+                       </div>
+
+
+                       
+                       <!-- 2nd -->
+                       <div class="support_office_container">
+                           <div class="delhi">Delhi NCR</div>
+                           <div class="address">
+                             Trackify Logistics Solutions Private Limited, A 275 Second Floor Okhla Phase 1, New Delhi - 110020
+                           </div>
+                           <div class="office_direction"><a href="https://www.google.com/maps/place/Porter/@28.5259299,77.2750077,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x237cb968869d7541!8m2!3d28.5259299!4d77.2771964">GET DIRECTIONS</a></div>
+                       </div>
+
+                       </div>
+
+
+
+                       <!-- 3rd -->
+                       <div class="address_div1">
+                       <div class="support_office_container">
+                           <div class="hyderabad">Hyderabad</div>
+                           <div class="address">
+                             Trackify Logistics Solutions Pvt. Ltd, Unit C, 1st Floor, Brij Tarang Towers, MCH No 6-3-1191/1 to 6, Green Lands Road, Kundanbhag Colony, Begumpet, Hyderabad-500016
+                           </div>
+                           <div class="office_direction"><a href="https://www.google.com/maps/place/PORTER+Office/@17.4161839,78.4515799,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x253e3747bfeef025!8m2!3d17.416159!4d78.4537778?shorturl=1">GET DIRECTIONS</a></div>
+                       </div>
+
+
+
+                       <!-- 4th -->
+                       <div class="support_office_container">
+                           <div class="chennai">Chennai</div>
+                           <div class="address">
+                             Trackify Logistics Solutions Pvt. Ltd (Porter) No. 33, Ground Floor, Velachery Road, Little mount, Saidapet, Chennai - 600015
+                           </div>
+                           <div class="office_direction"><a href="https://www.google.com/maps/place/KK+Complex,+Velachery+Rd,+Venkta+Puram,+Saidapet,+Chennai,+Tamil+Nadu+600015/@13.0141429,80.2227319,17z/data=!3m1!4b1!4m5!3m4!1s0x3a52670ced975789:0x58472fc33e6a517b!8m2!3d13.0141429!4d80.2249206">GET DIRECTIONS</a></div>
+                       </div>
+
+                   </div>
+
+
+
+                       <!-- 5th -->
+                       <div class="address_div1">
+                           <div class="support_office_container">
+                               <div class="ahmedabad">Ahmedabad</div>
+                               <div class="address">
+                                   Safal Prelude, 805, 100 Feet Rd, Vasna Telephone Exchange, Ashwaraj Bunglows, Prahlad Nagar, Ahmedabad, Gujarat 380015
+                               </div>
+                               <div class="office_direction"><a href="https://www.google.com/maps/place/Porter/@23.0076539,72.5022796,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x8167a962c851f181!8m2!3d23.0076539!4d72.5044683?shorturl=1">GET DIRECTIONS</a></div>
+                           </div>
+   
+   
+
+                           <!-- 6th -->
+                           <div class="support_office_container">
+                               <div class="jaipur">Jaipur</div>
+                               <div class="address">
+                                   9/132, Chitrakoot, Vaishali Nagar, Jaipur, Rajasthan-302021
+                               </div>
+                               <div class="office_direction"><a href="https://www.google.com/maps/place/Porter/@26.901472,75.7374969,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x483fbf16d46f9f21!8m2!3d26.901472!4d75.7396856?cid=5206089799037853473&_ga=2.197150447.1529486619.1635340065-297852569.1632890899&shorturl=1">GET DIRECTIONS</a></div>
+                           </div>
+   
+                       </div>
+                   
+
+
+                       <!-- 7th -->
+                       <div class="address_div1">
+                           <div class="support_office_container">
+                               <div class="pune">Bangalore</div>
+                               <div class="address">
+                                43/41, 3RD Floor, opp. Vijaya bank, Nanjappa Layout, Adugodi, Bengaluru, Karnataka 560030
+                               </div>
+                               <div class="office_direction"><a href="https://www.google.com/maps/place/Porter/@12.9417389,77.6060352,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0xd08bc3069d5de7e8!8m2!3d12.9417389!4d77.6082239?shorturl=1">GET DIRECTIONS</a></div>
+                           </div>
+   
+   
+
+                           <!-- 8th -->
+                           <div class="support_office_container">
+                               <div class="kolkata">Kolkata</div>
+                               <div class="address">
+                                 Trackify Logistics Solutions Private Limited, Plot no. J-1/12, Block EP & GP, Sector V, Bidhannagar, District of 24 Paraganas (North), Kolkata - 700091
+                               </div>
+                               <div class="office_direction"><a href="https://www.google.com/maps/place/Porter/@22.5717646,88.4336889,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x9f47e1a225b3b4be!8m2!3d22.5717906!4d88.4358216?shorturl=1">GET DIRECTIONS</a></div>
+                           </div>
+   
+                       </div>
+
+
+
+                       <!-- 9th -->
+                       <div class="address_div1">
+                           <div class="support_office_container">
+                               <div class="surat">Surat</div>
+                               <div class="address">
+                                   359, The Galleria Shopping hub, Opp.370 Kitchen Restaurant, Nr.Sanjeev Kumar Auditorium, Pal, Adajan, Surat, Gujarat 395009
+                               </div>
+                               <div class="office_direction"><a href="https://www.google.com/maps/place/Porter/@21.1854429,72.7811541,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x95b886535d444226!8m2!3d21.1854429!4d72.7833428?cid=10788520599971185190&_ga=2.163777535.1529486619.1635340065-297852569.1632890899&shorturl=1">GET DIRECTIONS</a></div>
+                           </div>
+   
+   
+
+                           <!-- 10th -->
+                           <div class="support_office_container">
+                               <div class="lucknow">Lucknow</div>
+                               <div class="address">
+                                   Third Floor, TC-14, Shastri Commercials, Vibhuti Khand, Gomti Nagar, Lucknow-226010, Uttar Pradesh
+                               </div>
+                               <div class="office_direction"><a href="https://www.google.com/maps/place/Porter/@26.8628744,81.0055282,15z/data=!4m5!3m4!1s0x0:0x7241086304cb1c36!8m2!3d26.8628744!4d81.0055282?shorturl=1">GET DIRECTIONS</a></div>
+                           </div>
+   
+                       </div>
+
+
+
+                       <!-- 11th -->
+                       <div class="address_div1">
+                           <div class="support_office_container">
+                               <div class="coimbatore">Coimbatore</div>
+                               <div class="address">
+                                   No.260, VV Complex , 1st Floor ,Avaram Palayam Road,New Siddhapudur, Coimbatore , Tamil Nadu 641044
+                               </div>
+                               <div class="office_direction"><a href="https://www.google.com/maps/place/Bharati+AXA+General+Insurance+Co.+Ltd.,/@11.0178178,76.9774565,19.91z/data=!4m5!3m4!1s0x3ba8584db8d788c3:0x7fe74e6e9b25feb2!8m2!3d11.0183671!4d76.9776624?shorturl=1">GET DIRECTIONS</a></div>
+                           </div>
+   
+   
+
+                           <!-- 12th -->
+                           <div class="support_office_container">
+                               <div class="indore">Indore</div>
+                               <div class="address">
+                                   Workbox Coworking,306, Princes' Business Skyline, AB Rd, Vijay Nagar, Indore, Madhya Pradesh 452001
+                               </div>
+                               <div class="office_direction"><a href="https://www.google.com/maps/place/Porter/@22.7456778,75.8912325,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0xced984220c2d8d59!8m2!3d22.7456778!4d75.8934212?hl=en&shorturl=1">GET DIRECTIONS</a></div>
+                           </div>
+   
+                       </div>
+
+
+
+                       <!-- 13th -->
+                       <div class="address_div1">
+                           <div class="support_office_container">
+                               <div class="nagpur">Nagpur</div>
+                               <div class="address">
+                                   74, Atrey Layout, Pratap Nagar, Nagpur, Maharashtra 440022
+                               </div>
+                               <div class="office_direction"><a href="https://www.google.com/maps/place/PORTER/@21.1134733,79.0589937,15z/data=!4m5!3m4!1s0x0:0x7520846ef05988cd!8m2!3d21.1134733!4d79.0589937?shorturl=1">GET DIRECTIONS</a></div>
+                           </div>
+   
+   
+                           
+                           <!-- 14th -->
+                           <div class="support_office_container">
+                               <div class="chandigarh">Chandigarh</div>
+                               <div class="address">
+                                   Work Yard Coworking Space, Plot No 337, Phase, 2, Industrial Area Phase II, Chandigarh, 160002
+                               </div>
+                               <div class="office_direction"><a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x390fed1ba84db601:0x7af2e285d29ae53a?source=g.page.share">GET DIRECTIONS</a></div>
+                           </div>
+   
+                       </div>
+
+
+                  </div>
+                    <!-- all city container end -->
+
+               </div>
+  
+               
+           </div>
+           
+   </div>
+<div class="footer">
+       <!-- imported -->
+       <div class="knowus" style="color: white;">
+           <div id="know">
+               <h3 id="porter">PORTER</h3>
+               <ul class="porter">
+                   <li>Send anything</li>
+                   <li>anywhere</li>
+                   <li>anytime</li>
+               </ul>
+           </div>
+           <div id="know2">
+               <h3>Company</h3>
+               <ul>
+                   <li><a href="enterprise.html">About us</a></li>
+                   <li><a href="index.html">offers</a></li>
+                   <li><a href="support.html">Careers</a></li>
+                   <li><a href="index.html">Blog</a></li>
+               </ul>
+           </div>
+           <div id="know3">
+               <h3>Services</h3>
+               <ul>
+                   <li><a href="Cab.html">Cab</a><li>
+                   <li><a href="index.html">City Tempo</a></li>
+                   <li><a href="enterprise.html">For Enterprise</a></li>
+                   <li><a href="packers.html">Packers & Movers</a></li>
+               </ul>
+           </div>
+           <div id="know3">
+               <h3>Support</h3>
+               <ul>
+                   <li><a href="support.html">Chat with us <i class="fab fa-whatsapp"></i></a></li>
+                   <li><a href="support.html">Need Help?</a></li>
+                   <li><a href="support.html">Terms of Service</a></li>
+                   <li><a href="index.html">Insurance FAQs</a></li>
+               </ul>
+           </div>
+           <div id="know4">
+               <h3>Download App</h3>
+               <div id="dowapp">
+                   <img id="img-1"
+                       src="https://www.freepnglogos.com/uploads/play-store-logo-png/play-store-logo-nisi-filters-australia-11.png">
+                   <img id="img-2" src="https://www.logo.wine/a/logo/App_Store_(iOS)/App_Store_(iOS)-Badge-Logo.wine.svg">
+               </div>
+           </div>
+
+
+       </div>
+
+
+       <div class="knowus" style="color: white; cursor: pointer;">
+           <div id="know">
+            <h3>We are here</h3>
+            <ul>
+                <li onclick="setcity('mumbai')">Mumbai</li>
+                <li onclick="setcity('ahmedabad')">Ahmedabad</li>
+                <li onclick="setcity('lucknow')">Lucknow</li>
+            </ul>
+        </div>
+        <div id="know2">
+            <ul>
+                <li onclick="setcity('delhi')">Delhi NCR</li>
+                <li  onclick="setcity('jaipur')">Jaipur</li>
+                <li onclick="setcity('coimbtore')">Coimbatore</li>
+            </ul>
+        </div>
+        <div id="know3">
+            <ul>
+                <li onclick="setcity('banglore')">Bangalore</li>
+                <li onclick="setcity('pune')">Pune</li>
+                <li onclick="setcity('indore')">Indore</li>
+            </ul>
+        </div>
+        <div id="know3">
+            <ul>
+                <li  onclick="setcity('hydrabad')">Hyderabad</li>
+                <li  onclick="setcity('kolkata')">Kolkata</li>
+                <li onclick="setcity('nagpur')">Nagpur</li>
+            </ul>
+        </div>
+        <div id="know3">
+            <ul>
+                <li onclick="setcity('chennai')">Chennai</li>
+                <li onclick="setcity('surat')">Surat</li>
+                <li onclick="setcity('chandigarh')">Chandihgarh</li>
+            </ul>
+           </div>
+
+
+       </div>
+       <div class="last-foot">
+           <div id="sociallink">
+               <i class="fab fa-facebook"></i>
+               <i class="fab fa-twitter"></i>
+               <i class="fab fa-youtube"></i>
+               <i class="fab fa-instagram"></i>
+           </div>
+
+           <div class="text">
+               <p>2025 Trackify Logistics Solutions Pvt. Ltd.
+                   CIN: U74900PN2015PTC154906</p>
+           </div>
+       </div>
+   </div>
+
+
+   <div class="screen-div">
+       <div class="track-order">
+           <div class="track-head">
+               <h3>Track Order</h3>
+               <img  class="close" src="./images/close-line.png" alt="" >
+           </div>
+           <div class="inputs">
+               <input type="text" placeholder="CRN">
+               <input type="text" placeholder="+91-">
+               <button>TRACK ORDER</button>
+           </div>
+           <div class="track-foot">
+               <p>For Packers & Movers related query, br
+                  <br> call us at <a>7777 7777 02</a></p>
+               <img src="./images/accept-call.png" alt="" class="caller-icon">
+           </div>
+       </div>
+   </div>
+</div>
+
+<!-- Add Chatbot Container before the closing body tag -->
+<div class="chatbot-container">
+    <button class="chatbot-button" onclick="toggleChatbot()">
+        <i class="fas fa-comments"></i>
+    </button>
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chatbot-header">
+            <h3>Porter AI Assistant</h3>
+            <div class="header-buttons">
+                <button class="clear-chat-btn" onclick="clearChat()" title="Clear Chat">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <button class="chatbot-close" onclick="toggleChatbot()">×</button>
+            </div>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages"></div>
+        <div class="suggestion-chips" id="suggestionChips"></div>
+        <div class="chatbot-input">
+            <input type="text" id="userInput" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- API Key Modal -->
+<div id="apiKeyModal" class="modal">
+    <div class="modal-content">
+        <h3>Configure OpenAI API Key</h3>
+        <p>Enter your OpenAI API key to enable AI responses.</p>
+        <div class="api-key-input">
+            <input type="password" id="apiKeyInput" placeholder="sk-...">
+            <button onclick="toggleApiKeyVisibility()">
+                <i class="fas fa-eye"></i>
+            </button>
+        </div>
+        <div class="modal-buttons">
+            <button onclick="closeApiKeyModal()">Cancel</button>
+            <button onclick="saveApiKey()" class="save-btn">Save</button>
+        </div>
+        <p class="modal-footer">
+            Need an API key? <a href="https://platform.openai.com/api-keys" target="_blank">Get one from OpenAI</a>
+        </p>
+    </div>
+</div>
+</body>
+<script>
+    var tracker = document.querySelector(".screen-div")
+    tracker.style.display = "none"
+
+    document.querySelector(".track-btn").addEventListener("click", function () {
+        console.log("click")
+        tracker.style.display = "block"
+    })
+
+    document.querySelector(".close").addEventListener("click", function () {
+        console.log("close")
+        tracker.style.display = "none"
+    })
+
+    function setcity(city){
+         localStorage.setItem("cityname",city)
+         window.location.href="cityobj.html"
+    }
+
+    // Chatbot Functions
+    let isInitialized = false;
+
+    function generateResponse(message) {
+        const lowerMessage = message.toLowerCase();
+        
+        // Vehicle and pricing data from estimation file
+        const vehicleData = {
+            motorcycle: {
+                name: "Motorcycle",
+                description: "Perfect for small packages and quick deliveries",
+                price: "₹8/km",
+                bestFor: "Small packages, documents, and quick deliveries"
+            },
+            tataAce: {
+                name: "Tata Ace",
+                description: "Ideal for medium-sized cargo and local deliveries",
+                price: "₹15/km",
+                bestFor: "Medium-sized cargo, local deliveries, and household goods"
+            },
+            pickup: {
+                name: "Pickup",
+                description: "Great for larger packages and flexible loading",
+                price: "₹20/km",
+                bestFor: "Larger packages, commercial goods, and flexible loading requirements"
+            },
+            truck: {
+                name: "Truck",
+                description: "Heavy-duty transport for large cargo",
+                price: "₹30/km",
+                bestFor: "Heavy cargo, bulk materials, and commercial transportation"
+            }
+        };
+
+        // Check for pricing queries
+        if (lowerMessage.includes('price') || lowerMessage.includes('cost') || lowerMessage.includes('rate') || lowerMessage.includes('charges')) {
+            return `Here are our current vehicle rates:
+1. Motorcycle: ${vehicleData.motorcycle.price} - ${vehicleData.motorcycle.description}
+2. Tata Ace: ${vehicleData.tataAce.price} - ${vehicleData.tataAce.description}
+3. Pickup: ${vehicleData.pickup.price} - ${vehicleData.pickup.description}
+4. Truck: ${vehicleData.truck.price} - ${vehicleData.truck.description}
+
+Additional charges:
+- Base fare varies by vehicle type
+- 5% tax applicable
+- Peak hour charges may apply
+
+Would you like to get an estimate for a specific vehicle?`;
+        }
+
+        // Check for vehicle-specific queries
+        if (lowerMessage.includes('motorcycle') || lowerMessage.includes('bike')) {
+            return `Our Motorcycle service:
+- Rate: ${vehicleData.motorcycle.price}
+- Best for: ${vehicleData.motorcycle.bestFor}
+- Features: Quick delivery, cost-effective, perfect for urban areas
+- Available for: Document delivery, small packages, and time-sensitive items
+
+Would you like to book a motorcycle or get a price estimate?`;
+        }
+
+        if (lowerMessage.includes('tata ace') || lowerMessage.includes('mini truck')) {
+            return `Our Tata Ace service:
+- Rate: ${vehicleData.tataAce.price}
+- Best for: ${vehicleData.tataAce.bestFor}
+- Features: Enclosed cargo area, weather protection, ideal for local moving
+- Capacity: Perfect for home shifting and small business deliveries
+
+Would you like to book a Tata Ace or get a price estimate?`;
+        }
+
+        if (lowerMessage.includes('pickup')) {
+            return `Our Pickup service:
+- Rate: ${vehicleData.pickup.price}
+- Best for: ${vehicleData.pickup.bestFor}
+- Features: Open cargo bed, easy loading/unloading, versatile usage
+- Ideal for: Construction materials, furniture, and bulk items
+
+Would you like to book a Pickup or get a price estimate?`;
+        }
+
+        if (lowerMessage.includes('truck') || lowerMessage.includes('heavy')) {
+            return `Our Truck service:
+- Rate: ${vehicleData.truck.price}
+- Best for: ${vehicleData.truck.bestFor}
+- Features: Maximum capacity, professional handling, long-distance capable
+- Perfect for: Commercial goods, factory materials, and large-scale moving
+
+Would you like to book a Truck or get a price estimate?`;
+        }
+
+        // Check for booking queries
+        if (lowerMessage.includes('book') || lowerMessage.includes('reserve') || lowerMessage.includes('hire')) {
+            return `To book a vehicle with Porter:
+1. Choose your vehicle type:
+   - Motorcycle (${vehicleData.motorcycle.price})
+   - Tata Ace (${vehicleData.tataAce.price})
+   - Pickup (${vehicleData.pickup.price})
+   - Truck (${vehicleData.truck.price})
+2. Provide pickup and drop locations
+3. Get instant fare estimate
+4. Confirm booking
+
+Which vehicle would you like to book?`;
+        }
+
+        // Check for estimation queries
+        if (lowerMessage.includes('estimate') || lowerMessage.includes('calculate')) {
+            return `I can help you get an estimate. Our pricing depends on:
+- Vehicle type selected
+- Distance between pickup and drop points
+- Base fare + per km rate
+- Additional services (if any)
+- Applicable taxes (5%)
+
+Please select a vehicle type to get started:
+1. Motorcycle - ${vehicleData.motorcycle.price}
+2. Tata Ace - ${vehicleData.tataAce.price}
+3. Pickup - ${vehicleData.pickup.price}
+4. Truck - ${vehicleData.truck.price}`;
+        }
+
+        // Default response
+        return `I can help you with:
+1. Vehicle booking
+2. Price estimates
+3. Vehicle information
+4. Tracking orders
+5. Support queries
+
+What would you like to know about?`;
+    }
+
+    function addMessage(text, sender) {
+        const messagesContainer = document.getElementById('chatbotMessages');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${sender}-message`;
+        
+        const content = document.createElement('div');
+        content.className = 'message-content';
+        content.textContent = text;
+        
+        const timestamp = document.createElement('div');
+        timestamp.className = 'message-timestamp';
+        timestamp.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        
+        messageDiv.appendChild(content);
+        messageDiv.appendChild(timestamp);
+        
+        messagesContainer.appendChild(messageDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function showTypingIndicator() {
+        const messagesContainer = document.getElementById('chatbotMessages');
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'message bot-message typing-indicator';
+        typingDiv.innerHTML = `
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+        `;
+        messagesContainer.appendChild(typingDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        return typingDiv;
+    }
+
+    async function sendMessage() {
+        const userInput = document.getElementById('userInput');
+        const message = userInput.value.trim();
+        
+        if (message) {
+            // Add user message
+            addMessage(message, 'user');
+            
+            // Clear input
+            userInput.value = '';
+            
+            // Show typing indicator
+            const typingIndicator = showTypingIndicator();
+            
+            // Simulate processing time (0.5 to 1.5 seconds)
+            await new Promise(resolve => setTimeout(resolve, Math.random() * 1000 + 500));
+            
+            // Remove typing indicator
+            typingIndicator.remove();
+            
+            // Generate and add bot response
+            const response = generateResponse(message);
+            addMessage(response, 'bot');
+            
+            // Focus input field
+            userInput.focus();
+        }
+    }
+
+    function handleKeyPress(event) {
+        if (event.key === 'Enter') {
+            sendMessage();
+        }
+    }
+
+    function clearChat() {
+        const messagesContainer = document.getElementById('chatbotMessages');
+        messagesContainer.innerHTML = '';
+        addMessage("Hello! I'm your Porter AI assistant. How can I help you today?", 'bot');
+    }
+
+    function toggleChatbot() {
+        const chatbotWindow = document.getElementById('chatbotWindow');
+        const isHidden = chatbotWindow.style.display === 'none';
+        
+        chatbotWindow.style.display = isHidden ? 'flex' : 'none';
+        
+        if (isHidden && !isInitialized) {
+            isInitialized = true;
+            clearChat(); // Show initial message
+            document.getElementById('userInput').focus();
+        }
+    }
+
+    // Initialize chatbot
+    document.addEventListener('DOMContentLoaded', () => {
+        const chatbotWindow = document.getElementById('chatbotWindow');
+        chatbotWindow.style.display = 'none';
+        
+        // Add suggestion chips
+        const suggestionChips = [
+            'Book a vehicle',
+            'Track order',
+            'Get estimate',
+            'Service areas',
+            'Contact support'
+        ];
+        
+        const chipsContainer = document.getElementById('suggestionChips');
+        suggestionChips.forEach(text => {
+            const chip = document.createElement('button');
+            chip.className = 'suggestion-chip';
+            chip.textContent = text;
+            chip.onclick = () => {
+                document.getElementById('userInput').value = text;
+                sendMessage();
+            };
+            chipsContainer.appendChild(chip);
+        });
+    });
+
+    function toggleApiKeyVisibility() {
+        const input = document.getElementById('apiKeyInput');
+        const button = input.nextElementSibling;
+        if (input.type === 'password') {
+            input.type = 'text';
+            button.innerHTML = '<i class="fas fa-eye-slash"></i>';
+        } else {
+            input.type = 'password';
+            button.innerHTML = '<i class="fas fa-eye"></i>';
+        }
+    }
+
+    function saveApiKey() {
+        const apiKey = document.getElementById('apiKeyInput').value.trim();
+        if (apiKey && apiKey.startsWith('sk-')) {
+            localStorage.setItem('openai_api_key', apiKey);
+            OPENAI_API_KEY = apiKey;
+            
+            // Clear welcome message and show chat interface
+            const messagesContainer = document.getElementById('chatbotMessages');
+            messagesContainer.innerHTML = '';
+            addMessage("Hello! I'm your Porter AI assistant. How can I help you today?", 'bot');
+            
+            // Enable input
+            document.getElementById('userInput').disabled = false;
+        } else {
+            alert('Please enter a valid OpenAI API key (should start with "sk-")');
+        }
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('apiKeyModal');
+        if (event.target === modal) {
+            closeApiKeyModal();
+        }
+    }
+
+    function showApiKeyModal() {
+        const modal = document.getElementById('apiKeyModal');
+        modal.style.display = 'flex';
+        document.getElementById('apiKeyInput').value = localStorage.getItem('openai_api_key') || '';
+    }
+
+    function closeApiKeyModal() {
+        document.getElementById('apiKeyModal').style.display = 'none';
+    }
+</script>
+</html>

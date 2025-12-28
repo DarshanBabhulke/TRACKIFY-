@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRACKIFY</title>
+    <link rel="stylesheet" href="styles\enterprise.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p"
+    crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/976e422f89.js" crossorigin="anonymous"></script>
+    <style>
+        /* Professional Color Palette */
+        :root {
+            --primary-color: #2c5282;
+            --primary-light: #3182ce;
+            --secondary-color: #718096;
+            --success-color: #276749;
+            --background-light: #f7fafc;
+            --text-primary: #2d3748;
+            --text-secondary: #4a5568;
+            --border-color: #e2e8f0;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        /* Professional Typography */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Enhanced Modal Container */
+        .modal-container {
+            position: relative;
+            width: 95%;
+            max-width: 1200px;
+            margin: 30px auto;
+            background: white;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 4px 6px var(--shadow-color),
+                        0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        /* Professional Form Styling */
+        .enterprise-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            background: white;
+            padding: 32px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px var(--shadow-color);
+        }
+
+        .enterprise-form h3 {
+            grid-column: 1 / -1;
+            color: var(--primary-color);
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            text-align: left;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 16px;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+            color: var(--text-primary);
+            background: var(--background-light);
+            transition: all 0.2s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+        }
+
+        /* Professional Button Styling */
+        .submit-btn {
+            grid-column: 1 / -1;
+            background: var(--primary-color);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Professional Success Message */
+        .success-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(45, 55, 72, 0.7);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .success-content {
+            width: 90%;
+            max-width: 600px;
+            background: white;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: left;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+                        0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .success-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 24px;
+            background: var(--success-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success-icon i {
+            font-size: 32px;
+            color: white;
+        }
+
+        .success-content h4 {
+            color: var(--text-primary);
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .success-details {
+            margin: 24px 0;
+        }
+
+        .main-message {
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin-bottom: 24px;
+        }
+
+        /* Professional Timeline */
+        .timeline {
+            border-left: 2px solid var(--border-color);
+            padding-left: 24px;
+            margin: 24px 0;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 16px;
+            background: var(--background-light);
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -31px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            border: 2px solid white;
+        }
+
+        .timeline-item i {
+            color: var(--primary-color);
+            margin-right: 12px;
+        }
+
+        /* Professional Action Buttons */
+        .success-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 24px;
+        }
+
+        .success-actions button {
+            flex: 1;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .close-btn {
+            background: white;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .close-btn:hover {
+            background: var(--background-light);
+        }
+
+        .home-btn {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+        }
+
+        .home-btn:hover {
+            background: var(--primary-light);
+        }
+
+        /* Professional Error States */
+        .error-message {
+            color: #e53e3e;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .form-group input.error,
+        .form-group select.error {
+            border-color: #e53e3e;
+            background: #fff5f5;
+        }
+
+        /* Professional Loading State */
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .modal-container {
+                padding: 24px;
+                margin: 16px auto;
+            }
+
+            .enterprise-form {
+                padding: 24px;
+                grid-template-columns: 1fr;
+            }
+
+            .success-content {
+                padding: 24px;
+            }
+
+            .success-actions {
+                flex-direction: column;
+            }
+
+            .success-actions button {
+                width: 100%;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .modal-container {
+                box-shadow: none;
+            }
+
+            .submit-btn,
+            .close-btn {
+                display: none;
+            }
+        }
+
+        /* Add new styles for full-page form */
+        .enterprise-form-page {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 40px 20px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .enterprise-form {
+            max-width: 800px;
+            margin: 20px auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            transform: translateY(20px);
+            animation: slideUp 0.5s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            from { 
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to { 
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--primary-color);
+        }
+
+        .form-header h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #2c5282 0%, #4299e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+            color: var(--text-primary);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+            outline: none;
+        }
+
+        .form-group label {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            padding: 0 5px;
+            color: #718096;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .form-group input:focus ~ label,
+        .form-group input:not(:placeholder-shown) ~ label,
+        .form-group select:focus ~ label,
+        .form-group select:not(:placeholder-shown) ~ label {
+            top: 0;
+            font-size: 0.85rem;
+            color: var(--primary-color);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2c5282 0%, #4299e1 100%);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(66, 153, 225, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .submit-btn:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            color: var(--primary-color);
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .back-button:hover {
+            background: white;
+            transform: translateX(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .error-message {
+            color: #e53e3e;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .error-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .enterprise-form {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+
+            .form-header h2 {
+                font-size: 2rem;
+            }
+
+            .back-button {
+                top: 20px;
+                left: 20px;
+                padding: 10px 15px;
+            }
+        }
+
+        /* Loading spinner animation */
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes spin {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+     <!-- NAVBAR -->
+     <div class="navbar">
+        <img src="./images/navbar full.png" alt="">
+    </div>
+    <div class="nav-2">
+        <div>
+            <div onclick="window.location.href='Cab.html'">CAB</div>
+            <div onclick="window.location.href='./index.html'">CITY TEMPO</div>
+            <div onclick="window.location.href='./packers.html'">PACKERS & MOVERS</div>
+            <div onclick="window.location.href='./driver.html'">DRIVER PARTNERS</div>
+            <div onclick="window.location.href='./enterprise.html'">FOR ENTERPRISE</div>
+        </div>
+        <div>
+            <p onclick="window.location.href='support.html'">Support</p>
+        </div>
+    </div>
+
+     <!-- BODY -->
+    <div class="all">
+          
+        <div class="posters">
+            <img src="https://dom-website-prod-cdn-cms.porter.in/Desktop_2_5fd0d00dd3.webp" alt="">
+        </div>
+   <div class="poster-scrrenshot">
+  <img src="./images/poster.png" alt="">
+   </div>
+   
+   <!-- Add trigger button -->
+   <button class="enterprise-trigger-btn" onclick="showEnterpriseFormPage()">REQUEST ENTERPRISE CALLBACK</button>
+
+   <!-- Enterprise Form Page -->
+   <div class="enterprise-form-page" id="enterpriseFormPage">
+       <button class="back-button" onclick="hideEnterpriseFormPage()">
+           <i class="fas fa-arrow-left"></i> Back
+       </button>
+       <form id="submitform" class="enterprise-form">
+           <div class="form-header">
+               <h2>Enterprise Callback</h2>
+               <p>Transform your business with our logistics solutions</p>
+           </div>
+           <div class="form-group">
+               <select id="city" name="city" required>
+                   <option value="">Select your city</option>
+                   <option value="mumbai">Mumbai</option>
+                   <option value="delhi">Delhi NCR</option>
+                   <option value="bangalore">Bangalore</option>
+                   <option value="hyderabad">Hyderabad</option>
+                   <option value="chennai">Chennai</option>
+                   <option value="pune">Pune</option>
+                   <option value="kolkata">Kolkata</option>
+                   <option value="ahmedabad">Ahmedabad</option>
+               </select>
+               <label for="city">City</label>
+               <span class="error-message"></span>
+           </div>
+           <div class="form-group">
+               <input type="tel" id="phone" name="phone" pattern="[0-9]{10}" maxlength="10" required placeholder=" ">
+               <label for="phone">Phone Number</label>
+               <span class="error-message"></span>
+           </div>
+           <div class="form-group">
+               <input type="text" id="company" name="company" required placeholder=" ">
+               <label for="company">Company Name</label>
+               <span class="error-message"></span>
+           </div>
+           <div class="form-group">
+               <input type="text" id="contact" name="contact" required placeholder=" ">
+               <label for="contact">Contact Person</label>
+               <span class="error-message"></span>
+           </div>
+           <div class="form-group">
+               <input type="email" id="email" name="email" required placeholder=" ">
+               <label for="email">Email Address</label>
+               <span class="error-message"></span>
+           </div>
+           <div class="form-group">
+               <input type="text" id="designation" name="designation" required placeholder=" ">
+               <label for="designation">Designation</label>
+               <span class="error-message"></span>
+           </div>
+           <button type="submit" class="submit-btn">
+               <span>Request Callback</span>
+               <div class="loading-spinner"></div>
+           </button>
+       </form>
+   </div>
+   <div id="successMessage" class="success-message">
+        <div class="success-content">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+                <div class="success-ring"></div>
+            </div>
+            <h4>Thank You!</h4>
+            <div class="success-details">
+                <p class="main-message">Your request has been submitted successfully</p>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <i class="fas fa-envelope"></i>
+                        <p>Confirmation email sent</p>
+                    </div>
+                    <div class="timeline-item">
+                        <i class="fas fa-phone-alt"></i>
+                        <p>Our team will contact you within 24 hours</p>
+                    </div>
+                    <div class="timeline-item">
+                        <i class="fas fa-handshake"></i>
+                        <p>Get ready for business transformation</p>
+                    </div>
+                </div>
+            </div>
+            <div class="success-actions">
+                <button onclick="closeSuccessMessage()" class="close-btn">
+                    <span>Close</span>
+                    <i class="fas fa-times"></i>
+                </button>
+                <button onclick="window.location.href='index.html'" class="home-btn">
+                    <span>Back to Home</span>
+                    <i class="fas fa-home"></i>
+                </button>
+            </div>
+        </div>
+   </div>
+   <div class="cities">
+        <h3>WE ARE TRANSFORMING CITIES</h3>
+        <div class="hr"></div>
+        <p>Our business is growing by the minute! We are now present in thirteen cities and have an extensive fleet base of more than 200,000 vehicles. We run more than 75,000 enterprise trips in a month! We have established ourselves as a trusted logistics service provider for big or small businesses, eCommerce merchants, restaurants, supermarkets, Kirana store owners and many more for their business deliveries. Our logistics solution helps enterprises in bulk deliveries, business courier, cargo transport, last-mile delivery and so on. Our loyal customers across 15 cities serve as a testament of our top notch service and ever expanding presence.</p>
+        <div id="transforming_images">
+            <div onclick="setcity('mumbai')" tabindex="0" role="button" aria-label="Mumbai">
+                <div id="mumbai"><img src="images/mumbai.png" alt="Mumbai city icon"></div>
+                <p>Mumbai</p>
+            </div>
+            <div onclick="setcity('delhi')" tabindex="0" role="button" aria-label="Delhi NCR">
+                <div id="delhi"><img src="images/delhi.png" alt="Delhi NCR city icon"></div>
+                <p>Delhi NCR</p>
+            </div>
+            <div onclick="setcity('banglore')" tabindex="0" role="button" aria-label="Bangalore">
+                <div id="banglore"><img src="images/banglore.png" alt="Bangalore city icon"></div>
+                <p>Bangalore</p>
+            </div>
+            <div onclick="setcity('hydrabad')" tabindex="0" role="button" aria-label="Hyderabad">
+                <div id="hydrabad"><img src="images/hydrabad.png" alt="Hyderabad city icon"></div>
+                <p>Hyderabad</p>
+            </div>
+            <div onclick="setcity('chennai')" tabindex="0" role="button" aria-label="Chennai">
+                <div id="chennai"><img src="images/chennai.png" alt="Chennai city icon"></div>
+                <p>Chennai</p>
+            </div>
+            <div onclick="setcity('ahmedabad')" tabindex="0" role="button" aria-label="Ahmedabad">
+                <div id="ahmedabad"><img src="images/ahmedabad.png" alt="Ahmedabad city icon"></div>
+                <p>Ahmedabad</p>
+            </div>
+            <div onclick="setcity('jaipur')" tabindex="0" role="button" aria-label="Jaipur">
+                <div id="jaipur"><img src="images/jaipur.png" alt="Jaipur city icon"></div>
+                <p>Jaipur</p>
+            </div>
+            <div onclick="setcity('pune')" tabindex="0" role="button" aria-label="Pune">
+                <div id="pune"><img src="images/pune.png" alt="Pune city icon"></div>
+                <p>Pune</p>
+            </div>
+            <div onclick="setcity('kolkata')" tabindex="0" role="button" aria-label="Kolkata">
+                <div id="kolkata"><img src="images/kolkata.png" alt="Kolkata city icon"></div>
+                <p>Kolkata</p>
+            </div>
+            <div onclick="setcity('surat')" tabindex="0" role="button" aria-label="Surat">
+                <div id="surat"><img src="images/surat.png" alt="Surat city icon"></div>
+                <p>Surat</p>
+            </div>
+            <div onclick="setcity('lucknow')" tabindex="0" role="button" aria-label="Lucknow">
+                <div id="lucknow"><img src="images/lucknow.png" alt="Lucknow city icon"></div>
+                <p>Lucknow</p>
+            </div>
+            <div onclick="setcity('coimbtore')" tabindex="0" role="button" aria-label="Coimbatore">
+                <div id="coimbtore"><img src="images/coimbtore.png" alt="Coimbatore city icon"></div>
+                <p>Coimbatore</p>
+            </div>
+            <div onclick="setcity('indore')" tabindex="0" role="button" aria-label="Indore">
+                <div id="indore"><img src="images/indore.png" alt="Indore city icon"></div>
+                <p>Indore</p>
+            </div>
+            <div onclick="setcity('nagpur')" tabindex="0" role="button" aria-label="Nagpur">
+                <div id="nagpur"><img src="images/nagpur.png" alt="Nagpur city icon"></div>
+                <p>Nagpur</p>
+            </div>
+            <div onclick="setcity('chandigarh')" tabindex="0" role="button" aria-label="Chandigarh">
+                <div id="chandigarh"><img src="images/chandigarh.png" alt="Chandigarh city icon"></div>
+                <p>Chandigarh</p>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="our-info">
+        <h4>OUR GROWING NETWORK</h4>
+        <div class="our-in">
+            <div>
+                <h1>15</h1>
+                <p>CITIES</p>
+            </div>
+            <div>
+                <h1>2500+</h1>
+                <p>ENTERPRISE CLIENTS</p>
+            </div>
+            <div>
+                <h1>300,000</h1>
+                <p>DRIVER PARTNERS</p>
+            </div>
+            <div>
+                <h1>75,000</h1>
+                <p>MONTHLY ENTERPRISE TRIP</p>
+            </div>
+        </div>
+    </div>
+<div class="company-info">
+    <h3>GROWING BUSINESS</h3>
+        <div class="hr"></div>
+        <div class="cards">
+            <img src="images/CEO.png" alt="">
+            <img src="images\HEAD.png" alt="">
+            <img src="images/Manager.png" alt="">
+        </div>
+</div>
+
+<div class="full-img">
+    <h3>INDUSTRIES WE SERVE</h3>
+        <div class="hr"></div>
+    <img src="images/full-img.png" alt="">
+</div>
+
+<div class="cardd-img">
+    <div>
+        <img src="https://www.shutterstock.com/image-illustration/any-questions-concept-image-text-600nw-1611325306.jpg" alt="">
+    </div>
+    <div class="information">
+        <h3>FOR ANY MORE QUERY</h3>
+        <div class="hr"></div>
+        <p>Reach us out on9667309777today to know more about us and get benefits from our managed services offering. Our expert team will be happy to know more about your business and recommend the best possible solutions tailored to your logistics needs.</p>
+        <button onclick="window.location.href='support.html'">Support</button>
+    </div>
+</div>
+
+<div class="accorbody">
+    <h3>FREQUENTLY ASKED QUESTIONS</h3>
+    <div class="hr"></div>
+    <div class="accordion" id="accordionPanelsStayOpenExample">
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingOne">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseOne" aria-expanded="true"
+                    aria-controls="panelsStayOpen-collapseOne">
+                    How to attach Tata ace or any goods vehicle in Porter?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseOne" class="accordion-collapse collapse show"
+                aria-labelledby="panelsStayOpen-headingOne">
+                <div class="accordion-body">
+                    Porter is an app based mini truck and bike booking service. Just log in, choose from a
+                    number of
+                    mini-truck options or 2-wheeler and book! Get a verified driver and vehicle with an ETA
+                    of under
+                    15 minutes.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingTwo">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseTwo" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseTwo">
+                    How to attach two wheeler in Porter?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseTwo" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingTwo">
+                <div class="accordion-body">
+                    1.Download Porter App <br>
+                    2.Select pick up and delivery destination. <br>
+                    3.Choose and rent from 2 wheeler and various mini trucks options (Tata Ace, Pickup 8ft,
+                    Pickup
+                    7ft, Tempo etc) <br>
+                    4.Vehicle arrives in under 15 minutes
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    Can I attach my tata ace on a monthly contract or rent mini trucks on monthly basis?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    1.Sign into the Porter app. <br>
+                    2.Browse through the list of available vehicles (Tata Ace, Pickup 8ft, 2 wheeler etc)
+                    and pick
+                    the one that suits your moving needs. <br>
+                    3. Set your pick up and drop off location. <br>
+                    4.Enter a few additional details, apply coupons to get exciting discounts, and confirm
+                    your
+                    booking. <br>
+                    5.Sit back and relax- our verified driver partners and technology will do the rest.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    What documents and permits do I need to on-board Porter?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    Yes, Porter provides intercity & interstate services as well. The intercity & interstate
+                    service
+                    allows you to deliver goods anywhere within 300 km radius from the city center.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    Does porter provide labour (loading/unloading) service?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    Yes, Porter has lauched a new category called the "Driver-Helper" category, where the
+                    Driver-partner will help in loading and unloading facility. Our Driver-Partner will
+                    assist you
+                    in loading and unloading goods from the ground to the ground floor.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    What are charges for a porter truck and porter bike delivery service?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    The charges for hiring a porter truck and porter bike are based on the number of
+                    kilometres
+                    travelled, type of vehicle and differs from locality to locality. You can also check the
+                    estimate tab on the Porter page to get an exact idea of your trip amount.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    Does Porter provide Packers and Movers services?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    We have launched Packers and Movers services in Bangalore, Mumbai, Hyderabad, Pune and
+                    Chennai,
+                    and will be launching soon in other cities. To avail or enquire about this, call 4410
+                    4410 (add
+                    your city code).
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    Does Porter provide mini trucks like tata ace on monthly contract?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    No, we do not provide mini trucks on fixed monthly contract. For business solutions by
+                    Porter,
+                    visit Porter for Enterprise page.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    Does Porter deliver laptop?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    Yes, we happily deliver laptop, documents, gadgets, lunch boxes, forgotten keys, etc via
+                    Porter's two wheeler service.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    How long does it take to deliver?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    The distance & traffic play a major role in determining the delivery time, but we
+                    guarantee same
+                    day delivery.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    <!-- imported -->
+    <div class="knowus" style="color: white;">
+        <div id="know">
+            <h3 id="porter">PORTER</h3>
+            <ul class="porter">
+                <li>Send anything</li>
+                <li>anywhere</li>
+                <li>anytime</li>
+            </ul>
+        </div>
+        <div id="know2">
+            <h3>Company</h3>
+            <ul>
+                <li><a href="">About us</a></li>
+                <li><a href="">offers</a></li>
+                <li><a href="">Careers</a></li>
+                <li><a href="">Blog</a></li>
+            </ul>
+        </div>
+        <div id="know3">
+            <h3>Services</h3>
+            <ul>
+                <li><a href="Cab.html">Cab</a></li>
+                <li><a href="index.html">City Tempo</a></li>
+                <li><a href="enterprise.html">For Enterprise</a></li>
+                <li><a href="packers.html">Packers & Movers</a></li>
+            </ul>
+        </div>
+        <div id="know3">
+            <h3>Support</h3>
+            <ul>
+                <li>
+                    <a href="https://wa.me/+919667309777" target="_blank" class="support-link">
+                        <i class="fab fa-whatsapp"></i> Chat with us
+                    </a>
+                </li>
+                <li>
+                    <a href="support.html" class="support-link">
+                        <i class="fas fa-question-circle"></i> Need Help?
+                    </a>
+                </li>
+                <li>
+                    <a href="terms.html" class="support-link">
+                        <i class="fas fa-file-contract"></i> Terms of Service
+                    </a>
+                </li>
+                <li>
+                    <a href="insurance-faqs.html" class="support-link">
+                        <i class="fas fa-shield-alt"></i> Insurance FAQs
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div id="know4">
+            <h3>Download App</h3>
+            <div id="dowapp">
+                <a href="https://play.google.com/store/apps/details?id=com.porter.app" target="_blank" class="store-link">
+                    <img id="img-1" src="https://www.freepnglogos.com/uploads/play-store-logo-png/play-store-logo-nisi-filters-australia-11.png" alt="Play Store">
+                </a>
+                <a href="https://apps.apple.com/in/app/porter-delivery-app/id1455092838" target="_blank" class="store-link">
+                    <img id="img-2" src="https://www.logo.wine/a/logo/App_Store_(iOS)/App_Store_(iOS)-Badge-Logo.wine.svg" alt="App Store">
+                </a>
+            </div>
+        </div>
+        
+        
+        </div>
+        
+        
+        <div class="knowus" style="color: white; cursor: pointer;">
+        <div id="know">
+            <h3>We are here</h3>
+            <ul>
+                <li onclick="setcity('mumbai')">Mumbai</li>
+                <li onclick="setcity('ahmedabad')">Ahmedabad</li>
+                <li onclick="setcity('lucknow')">Lucknow</li>
+            </ul>
+        </div>
+        <div id="know2">
+            <ul>
+                <li onclick="setcity('delhi')">Delhi NCR</li>
+                <li  onclick="setcity('jaipur')">Jaipur</li>
+                <li onclick="setcity('coimbtore')">Coimbatore</li>
+            </ul>
+        </div>
+        <div id="know3">
+            <ul>
+                <li onclick="setcity('banglore')">Bangalore</li>
+                <li onclick="setcity('pune')">Pune</li>
+                <li onclick="setcity('indore')">Indore</li>
+            </ul>
+        </div>
+        <div id="know3">
+            <ul>
+                <li  onclick="setcity('hydrabad')">Hyderabad</li>
+                <li  onclick="setcity('kolkata')">Kolkata</li>
+                <li onclick="setcity('nagpur')">Nagpur</li>
+            </ul>
+        </div>
+        <div id="know3">
+            <ul>
+                <li onclick="setcity('chennai')">Chennai</li>
+                <li onclick="setcity('surat')">Surat</li>
+                <li onclick="setcity('chandigarh')">Chandihgarh</li>
+            </ul>
+        </div>
+        
+        
+        </div>
+        <div class="last-foot">
+        <div id="sociallink">
+            <a href="https://www.facebook.com/porterdelivery" target="_blank" class="social-link">
+            <i class="fab fa-facebook"></i>
+            </a>
+            <a href="https://twitter.com/porterdelivery" target="_blank" class="social-link">
+            <i class="fab fa-twitter"></i>
+            </a>
+            <a href="https://www.youtube.com/c/PorterDelivery" target="_blank" class="social-link">
+            <i class="fab fa-youtube"></i>
+            </a>
+            <a href="https://www.instagram.com/porterdelivery" target="_blank" class="social-link">
+            <i class="fab fa-instagram"></i>
+            </a>
+            <a href="https://www.linkedin.com/company/porter-delivery" target="_blank" class="social-link">
+                <i class="fab fa-linkedin"></i>
+            </a>
+        </div>
+        
+        <div class="ladt-text">
+            <p>2025 Trackify Logistics Solutions Pvt. Ltd.
+                CIN: U74900PN2015PTC154906</p>
+        </div>
+        </div>
+    </div>
+
+
+    
+    <div class="screen-div">
+        <div class="track-order">
+            <div class="track-head">
+                <h3>Track Order</h3>
+                <img  class="close" src="./images/close-line.png" alt="" >
+            </div>
+            <div class="inputs">
+                <input type="text" placeholder="CRN">
+                <input type="text" placeholder="+91-">
+                <button>TRACK ORDER</button>
+            </div>
+            <div class="track-foot">
+                <p>For Packers & Movers related query, br
+                   <br> call us at <a>022 4410 4444</a></p>
+                <img src="./images/accept-call.png" alt="" class="caller-icon">
+            </div>
+        </div>
+    </div>
+    </div>
+</body>
+</html>
+<script>
+    // Define functions in global scope
+    function showEnterpriseFormPage() {
+        console.log('Button clicked - showing enterprise form page');
+        const formPage = document.getElementById('enterpriseFormPage');
+        console.log('Form page element:', formPage);
+        formPage.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+        console.log('Form page should now be visible');
+    }
+
+    function hideEnterpriseFormPage() {
+        console.log('Hiding enterprise form page');
+        document.getElementById('enterpriseFormPage').style.display = 'none';
+        document.body.style.overflow = '';
+    }
+
+    function closeSuccessMessage() {
+        const successMessage = document.getElementById('successMessage');
+        successMessage.style.opacity = '0';
+        setTimeout(() => {
+            successMessage.style.display = 'none';
+        }, 300);
+    }
+
+    // Log when the page loads
+    console.log('Page loaded - checking for elements');
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM Content Loaded');
+        const enterpriseFormPage = document.getElementById('enterpriseFormPage');
+        console.log('Form page element on load:', enterpriseFormPage);
+        const enterpriseForm = document.getElementById('submitform');
+        const successMessage = document.getElementById('successMessage');
+        const formInputs = enterpriseForm.querySelectorAll('input, select');
+
+        // Add loading spinner to submit button
+        const submitBtn = enterpriseForm.querySelector('.submit-btn');
+        const loadingSpinner = document.createElement('div');
+        loadingSpinner.className = 'loading-spinner';
+        submitBtn.appendChild(loadingSpinner);
+
+        // Form validation
+        function validateForm() {
+            let isValid = true;
+            formInputs.forEach(input => {
+                const errorMessage = input.nextElementSibling;
+                errorMessage.textContent = '';
+                input.classList.remove('error');
+
+                if (input.hasAttribute('required') && !input.value.trim()) {
+                    isValid = false;
+                    input.classList.add('error');
+                    errorMessage.textContent = `${input.placeholder} is required`;
+                    input.parentNode.classList.add('shake');
+                    setTimeout(() => input.parentNode.classList.remove('shake'), 600);
+                } else if (input.type === 'tel' && !/^\d{10}$/.test(input.value)) {
+                    isValid = false;
+                    input.classList.add('error');
+                    errorMessage.textContent = 'Please enter a valid 10-digit phone number';
+                } else if (input.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value)) {
+                    isValid = false;
+                    input.classList.add('error');
+                    errorMessage.textContent = 'Please enter a valid email address';
+                }
+            });
+            return isValid;
+        }
+
+        // Form submission
+        enterpriseForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (validateForm()) {
+                submitBtn.disabled = true;
+                loadingSpinner.style.display = 'block';
+                submitBtn.querySelector('span').style.opacity = '0';
+
+                try {
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    hideEnterpriseFormPage();
+                    successMessage.style.display = 'flex';
+                    successMessage.style.opacity = '0';
+                    requestAnimationFrame(() => {
+                        successMessage.style.opacity = '1';
+                    });
+
+                    enterpriseForm.reset();
+                    setTimeout(() => {
+                        closeSuccessMessage();
+                    }, 5000);
+                } finally {
+                    submitBtn.disabled = false;
+                    loadingSpinner.style.display = 'none';
+                    submitBtn.querySelector('span').style.opacity = '1';
+                }
+            }
+        });
+    });
+
+    // City Selection Function
+    function setcity(city) {
+        localStorage.setItem("cityname", city);
+        window.location.href = "cityobj.html";
+    }
+</script>

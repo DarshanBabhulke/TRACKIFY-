@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Porter - Invoice</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Dynamic Background Animation */
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glass Morphism Effect */
+        .invoice-container {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 20px;
+            margin: 30px auto;
+            max-width: 700px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .invoice-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Glowing Effect for Sections */
+        .invoice-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .invoice-section:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .invoice-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: translateX(-100%);
+            transition: 0.5s;
+        }
+
+        .invoice-section:hover::before {
+            transform: translateX(100%);
+        }
+
+        .invoice-section:active {
+            transform: scale(0.98);
+        }
+
+        /* Glowing Popup Windows */
+        .popup-window {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.7);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            max-width: 500px;
+            width: 90%;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .popup-window.active {
+            display: block;
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            animation: glowPulse 2s infinite;
+        }
+
+        @keyframes glowPulse {
+            0% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(255, 255, 255, 0.8); }
+            100% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.5); }
+        }
+
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+        }
+
+        .popup-overlay.active {
+            display: block;
+        }
+
+        .popup-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .popup-close:hover {
+            color: #e74c3c;
+            transform: rotate(90deg);
+        }
+
+        /* Invoice Header */
+        .invoice-header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .invoice-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, #ee7752, #e73c7e);
+            border-radius: 3px;
+        }
+
+        .invoice-header h1 {
+            color: #2c3e50;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        .invoice-header p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        /* Invoice Logo */
+        .invoice-logo {
+            width: 100px;
+            height: auto;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+        }
+
+        /* Invoice Details */
+        .invoice-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 25px;
+            padding: 10px;
+        }
+
+        .invoice-detail-item {
+            flex: 1;
+            min-width: 250px;
+            margin: 5px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .invoice-detail-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .invoice-detail-item h3 {
+            color: #2c3e50;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .invoice-detail-item h3::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 30px;
+            height: 2px;
+            background: linear-gradient(90deg, #ee7752, #e73c7e);
+            border-radius: 2px;
+        }
+
+        .invoice-detail-item p {
+            color: #34495e;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        /* Invoice Sections */
+        .invoice-section-title {
+            color: #2c3e50;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .invoice-section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(90deg, #ee7752, #e73c7e);
+            border-radius: 3px;
+        }
+
+        .invoice-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .invoice-row:last-child {
+            border-bottom: none;
+        }
+
+        .invoice-label {
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        .invoice-value {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        /* Invoice Total */
+        .invoice-total {
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .invoice-total::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(45deg);
+            transition: 0.5s;
+            opacity: 0;
+        }
+
+        .invoice-total:hover::before {
+            opacity: 1;
+            transform: rotate(45deg) translate(50%, 50%);
+        }
+
+        .invoice-total h3 {
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .invoice-total p {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin: 0;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Invoice Actions */
+        .invoice-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .invoice-btn {
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .invoice-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-print {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-download {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .btn-back {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        /* Success Animation */
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .success-animation {
+            animation: successPulse 0.5s ease;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: -300px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1000;
+        }
+
+        .notification.show {
+            right: 20px;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .invoice-details {
+                flex-direction: column;
+                gap: 20px;
+                padding: 15px;
+            }
+            
+            .invoice-detail-item {
+                width: 100%;
+                margin: 0;
+            }
+            
+            .invoice-actions {
+                flex-direction: column;
+            }
+            
+            .invoice-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Trip Details Styling */
+        .trip-locations {
+            display: flex;
+            gap: 20px;
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .location-detail {
+            flex: 1;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .location-detail::before {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+
+        .pickup-location::before {
+            background: #27ae60;
+            box-shadow: 0 0 10px rgba(39, 174, 96, 0.5);
+        }
+
+        .dropoff-location::before {
+            background: #e74c3c;
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+        }
+
+        .location-detail h4 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+
+        .location-detail p {
+            margin: 0;
+            color: #34495e;
+            font-size: 0.95em;
+            word-wrap: break-word;
+        }
+
+        .location-connector {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px;
+            height: 30px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 1;
+        }
+
+        .location-connector i {
+            color: #3498db;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            .trip-locations {
+                flex-direction: column;
+            }
+
+            .location-connector {
+                left: 20px;
+                top: 50%;
+                transform: translateY(-50%);
+            }
+        }
+
+        /* Update existing trip section */
+        .invoice-section[onclick="showPopup('trip')"] .invoice-row:first-child,
+        .invoice-section[onclick="showPopup('trip')"] .invoice-row:nth-child(2) {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="invoice-container">
+            <div class="invoice-header">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/e/eb/Porter-logo.png" alt="Porter Logo" class="invoice-logo">
+                <h1>Porter Invoice</h1>
+                <p>Thank you for choosing Porter for your logistics needs</p>
+            </div>
+            
+            <div class="invoice-section" onclick="showPopup('booking')">
+                <h2 class="invoice-section-title">Booking Details</h2>
+                <div class="invoice-row">
+                    <span class="invoice-label">Invoice Number:</span>
+                    <span class="invoice-value" id="invoiceNumberDetail">Loading...</span>
+                </div>
+                <div class="invoice-row">
+                    <span class="invoice-label">Date:</span>
+                    <span class="invoice-value" id="invoiceDateDetail">Loading...</span>
+                </div>
+            </div>
+            
+            <div class="invoice-section" onclick="showPopup('customer')">
+                <h2 class="invoice-section-title">Customer Information</h2>
+                <div class="invoice-row">
+                    <span class="invoice-label">Name:</span>
+                    <span class="invoice-value" id="customerNameDetail">Loading...</span>
+                </div>
+                <div class="invoice-row">
+                    <span class="invoice-label">Phone:</span>
+                    <span class="invoice-value" id="customerPhoneDetail">Loading...</span>
+                </div>
+            </div>
+            
+            <div class="invoice-section" onclick="showPopup('trip')">
+                <h2 class="invoice-section-title">Trip Details</h2>
+                <div class="trip-locations">
+                    <div class="location-detail pickup-location">
+                        <h4>Pickup Location</h4>
+                        <p id="pickupLocationDetail">Loading...</p>
+                    </div>
+                    <div class="location-connector">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                    <div class="location-detail dropoff-location">
+                        <h4>Drop Location</h4>
+                        <p id="dropLocationDetail">Loading...</p>
+                    </div>
+                </div>
+                <div class="invoice-row">
+                    <span class="invoice-label">Vehicle Type:</span>
+                    <span class="invoice-value" id="vehicleType">Loading...</span>
+                </div>
+                <div class="invoice-row">
+                    <span class="invoice-label">Distance:</span>
+                    <span class="invoice-value" id="distance">Loading...</span>
+                </div>
+            </div>
+            
+            <div class="invoice-section" onclick="showPopup('fare')">
+                <h2 class="invoice-section-title">Fare Summary</h2>
+                <div class="invoice-row">
+                    <span class="invoice-label">Rate per KM:</span>
+                    <span class="invoice-value" id="ratePerKm">Loading...</span>
+                </div>
+                <div class="invoice-row">
+                    <span class="invoice-label">Base Fare:</span>
+                    <span class="invoice-value" id="baseFare">Loading...</span>
+                </div>
+                <div class="invoice-row">
+                    <span class="invoice-label">Fare:</span>
+                    <span class="invoice-value" id="fare">Loading...</span>
+                </div>
+                <div class="invoice-row">
+                    <span class="invoice-label">Tax (5%):</span>
+                    <span class="invoice-value" id="tax">Loading...</span>
+                </div>
+            </div>
+            
+            <div class="invoice-total">
+                <h3>Total Amount</h3>
+                <p id="totalAmountDetail">Loading...</p>
+            </div>
+            
+            <div class="invoice-actions">
+                <button class="invoice-btn btn-print" onclick="printInvoice()">
+                    <i class="fas fa-print"></i> Print Invoice
+                </button>
+                <button class="invoice-btn btn-download" onclick="downloadInvoice()">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+                <button class="invoice-btn btn-back" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i> Back to Home
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup Windows -->
+    <div class="popup-overlay" id="popupOverlay"></div>
+    
+    <!-- Booking Details Popup -->
+    <div class="popup-window" id="bookingPopup">
+        <span class="popup-close" onclick="closePopup('booking')">&times;</span>
+        <h3>Booking Details</h3>
+        <div class="invoice-row">
+            <span class="invoice-label">Invoice Number:</span>
+            <span class="invoice-value" id="popupInvoiceNumber">Loading...</span>
+        </div>
+        <div class="invoice-row">
+            <span class="invoice-label">Date:</span>
+            <span class="invoice-value" id="popupInvoiceDate">Loading...</span>
+        </div>
+        <div class="invoice-row">
+            <span class="invoice-label">Status:</span>
+            <span class="invoice-value">Confirmed</span>
+        </div>
+    </div>
+    
+    <!-- Customer Information Popup -->
+    <div class="popup-window" id="customerPopup">
+        <span class="popup-close" onclick="closePopup('customer')">&times;</span>
+        <h3>Customer Information</h3>
+        <div class="invoice-row">
+            <span class="invoice-label">Name:</span>
+            <span class="invoice-value" id="popupCustomerName">Loading...</span>
+        </div>
+        <div class="invoice-row">
+            <span class="invoice-label">Phone:</span>
+            <span class="invoice-value" id="popupCustomerPhone">Loading...</span>
+        </div>
+        <div class="invoice-row">
+            <span class="invoice-label">Email:</span>
+            <span class="invoice-value">N/A</span>
+        </div>
+    </div>
+    
+    <!-- Trip Details Popup -->
+    <div class="popup-window" id="tripPopup">
+        <span class="popup-close" onclick="closePopup('trip')">&times;</span>
+        <h3>Trip Details</h3>
+        <div class="trip-locations">
+            <div class="location-detail pickup-location">
+                <h4>Pickup Location</h4>
+                <p id="popupPickupLocation">Loading...</p>
+            </div>
+            <div class="location-connector">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+            <div class="location-detail dropoff-location">
+                <h4>Drop Location</h4>
+                <p id="popupDropLocation">Loading...</p>
+            </div>
+        </div>
+        <div class="invoice-row">
+            <span class="invoice-label">Vehicle Type:</span>
+            <span class="invoice-value" id="popupVehicleType">Loading...</span>
+        </div>
+        <div class="invoice-row">
+            <span class="invoice-label">Distance:</span>
+            <span class="invoice-value" id="popupDistance">Loading...</span>
+        </div>
+        <div class="invoice-row">
+            <span class="invoice-label">Duration:</span>
+            <span class="invoice-value" id="popupDuration">Loading...</span>
+        </div>
+    </div>
+    
+    <!-- Fare Summary Popup -->
+    <div class="popup-window" id="farePopup">
+        <span class="popup-close" onclick="closePopup('fare')">&times;</span>
+        <h3>Fare Summary</h3>
+        <div class="invoice-row">
+            <span class="invoice-label">Rate per KM:</span>
+            <span class="invoice-value" id="popupRatePerKm">Loading...</span>
+        </div>
+        <div class="invoice-row">
+            <span class="invoice-label">Base Fare:</span>
+            <span class="invoice-value" id="popupBaseFare">Loading...</span>
+        </div>
+        <div class="invoice-row">
+            <span class="invoice-label">Fare:</span>
+            <span class="invoice-value" id="popupFare">Loading...</span>
+        </div>
+        <div class="invoice-row">
+            <span class="invoice-label">Tax (5%):</span>
+            <span class="invoice-value" id="popupTax">Loading...</span>
+        </div>
+        <div class="invoice-row">
+            <span class="invoice-label">Total Amount:</span>
+            <span class="invoice-value" id="popupTotalAmount">Loading...</span>
+        </div>
+    </div>
+
+    <script>
+        // Function to load invoice data
+        function loadInvoiceData() {
+            try {
+                // Get data from localStorage
+                const billData = JSON.parse(localStorage.getItem('billData'));
+                
+                if (!billData) {
+                    showNotification('No invoice data found. Please complete booking first.', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                    return;
+                }
+                
+                // Format currency values
+                const formatCurrency = (value) => {
+                    return '₹' + parseFloat(value).toFixed(2);
+                };
+
+                // Recalculate values to ensure accuracy
+                const distance = parseFloat(billData.distance);
+                const effectiveDistance = parseFloat(billData.effectiveDistance);
+                const ratePerKm = parseFloat(billData.ratePerKm);
+                const baseFare = parseFloat(billData.baseFare);
+                
+                // Calculate fare with the same logic as estimation page
+                let fare = ratePerKm * effectiveDistance + baseFare;
+                
+                // Add time-based surcharge for longer trips (if duration > 120 minutes)
+                if (billData.duration > 120) {
+                    fare *= 1.1; // 10% surcharge
+                }
+                
+                const tax = fare * 0.05; // 5% tax
+                const total = fare + tax;
+
+                // Update detailed invoice sections
+                document.getElementById('invoiceNumberDetail').textContent = billData.billNumber;
+                document.getElementById('invoiceDateDetail').textContent = billData.date;
+                document.getElementById('customerNameDetail').textContent = billData.customerName || 'N/A';
+                document.getElementById('customerPhoneDetail').textContent = billData.mobileNumber || 'N/A';
+                document.getElementById('pickupLocationDetail').textContent = billData.pickupAddress || 'N/A';
+                document.getElementById('dropLocationDetail').textContent = billData.dropoffAddress || 'N/A';
+                document.getElementById('vehicleType').textContent = billData.vehicleType || 'N/A';
+                document.getElementById('distance').textContent = `${distance.toFixed(2)} KM (${billData.duration} mins)`;
+
+                // Update fare details with recalculated values
+                document.getElementById('ratePerKm').textContent = formatCurrency(ratePerKm);
+                document.getElementById('baseFare').textContent = formatCurrency(baseFare);
+                document.getElementById('fare').textContent = formatCurrency(fare);
+                document.getElementById('tax').textContent = formatCurrency(tax);
+                document.getElementById('totalAmountDetail').textContent = formatCurrency(total);
+                
+                // Update popup data with recalculated values
+                document.getElementById('popupInvoiceNumber').textContent = billData.billNumber;
+                document.getElementById('popupInvoiceDate').textContent = billData.date;
+                document.getElementById('popupCustomerName').textContent = billData.customerName || 'N/A';
+                document.getElementById('popupCustomerPhone').textContent = billData.mobileNumber || 'N/A';
+                document.getElementById('popupPickupLocation').textContent = billData.pickupAddress || 'N/A';
+                document.getElementById('popupDropLocation').textContent = billData.dropoffAddress || 'N/A';
+                document.getElementById('popupVehicleType').textContent = billData.vehicleType || 'N/A';
+                document.getElementById('popupDistance').textContent = `${distance.toFixed(2)} KM (${billData.duration} mins)`;
+                document.getElementById('popupDuration').textContent = billData.duration || 'N/A';
+                document.getElementById('popupRatePerKm').textContent = formatCurrency(ratePerKm);
+                document.getElementById('popupBaseFare').textContent = formatCurrency(baseFare);
+                document.getElementById('popupFare').textContent = formatCurrency(fare);
+                document.getElementById('popupTax').textContent = formatCurrency(tax);
+                document.getElementById('popupTotalAmount').textContent = formatCurrency(total);
+                
+                // Add success animation to total
+                const totalElement = document.getElementById('totalAmountDetail');
+                if (totalElement) {
+                    totalElement.classList.add('success-animation');
+                }
+                
+                showNotification('Invoice loaded successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error loading invoice data:', error);
+                showNotification('Error loading invoice data. Please try again.', 'error');
+            }
+        }
+        
+        // Function to show popup
+        function showPopup(type) {
+            const popup = document.getElementById(`${type}Popup`);
+            const overlay = document.getElementById('popupOverlay');
+            
+            if (popup && overlay) {
+                overlay.classList.add('active');
+                popup.classList.add('active');
+                
+                // Add glow effect
+                popup.style.boxShadow = '0 0 30px rgba(255, 255, 255, 0.8)';
+                
+                // Remove glow effect after animation
+                setTimeout(() => {
+                    popup.style.boxShadow = '';
+                }, 1000);
+                
+                showNotification(`${type.charAt(0).toUpperCase() + type.slice(1)} details displayed`, 'success');
+            }
+        }
+        
+        // Function to close popup
+        function closePopup(type) {
+            const popup = document.getElementById(`${type}Popup`);
+            const overlay = document.getElementById('popupOverlay');
+            
+            if (popup && overlay) {
+                popup.classList.remove('active');
+                overlay.classList.remove('active');
+            }
+        }
+        
+        // Function to print invoice
+        function printInvoice() {
+            showNotification('Preparing invoice for printing...', 'info');
+            
+            // Add print-specific styles
+            const style = document.createElement('style');
+            style.innerHTML = `
+                @media print {
+                    body {
+                        background: white !important;
+                        animation: none !important;
+                    }
+                    
+                    .invoice-container {
+                        box-shadow: none !important;
+                        border: 1px solid #ddd !important;
+                    }
+                    
+                    .invoice-actions, .popup-window, .popup-overlay, .notification {
+                        display: none !important;
+                    }
+                    
+                    .invoice-section {
+                        break-inside: avoid;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Print after a short delay to allow styles to apply
+            setTimeout(() => {
+                window.print();
+                document.head.removeChild(style);
+                showNotification('Invoice printed successfully!', 'success');
+            }, 500);
+        }
+        
+        // Function to download invoice as PDF
+        function downloadInvoice() {
+            showNotification('PDF download feature coming soon!', 'info');
+            // This would typically use a library like jsPDF to generate a PDF
+            // For now, we'll just show a notification
+        }
+        
+        // Function to go back to home page
+        function goBack() {
+            showNotification('Redirecting to home page...', 'info');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1500);
+        }
+        
+        // Function to show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            
+            // Set background color based on type
+            if (type === 'success') {
+                notification.style.background = 'linear-gradient(45deg, #27ae60, #2ecc71)';
+                notification.style.color = 'white';
+            } else if (type === 'error') {
+                notification.style.background = 'linear-gradient(45deg, #e74c3c, #c0392b)';
+                notification.style.color = 'white';
+            } else {
+                notification.style.background = 'white';
+                notification.style.color = '#2c3e50';
+            }
+            
+            notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i> ${message}`;
+            document.body.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            
+            // Hide notification after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 3000);
+        }
+        
+        // Close popup when clicking on overlay
+        document.getElementById('popupOverlay').addEventListener('click', function() {
+            const activePopup = document.querySelector('.popup-window.active');
+            if (activePopup) {
+                const popupId = activePopup.id;
+                const popupType = popupId.replace('Popup', '');
+                closePopup(popupType);
+            }
+        });
+        
+        // Load data when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            loadInvoiceData();
+        });
+    </script>
+</body>
+</html> 

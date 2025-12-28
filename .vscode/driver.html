@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRACKIFY</title>
+    <link rel="stylesheet" href="styles\driver.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p"
+    crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/976e422f89.js" crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/976e422f89.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <!--NAVBAR  -->
+    <div class="navbar">
+        <img src="./images/navbar full.png" alt="">
+    </div>
+    <div class="nav-2">
+        <div>
+            <div onclick="window.location.href='Cab.html'">CAB</div>
+            <div onclick="window.location.href='index.html'">CITY TEMPO</div>
+            <div onclick="window.location.href='packers.html'">PACKERS & MOVERS</div>
+            <div onclick="window.location.href='driver.html'">DRIVER PARTNERS</div>
+            <div onclick="window.location.href='enterprise.html'">FOR ENTERPRISE</div>
+        </div>
+        <div>
+            <p  onclick="window.location.href='support.html'">Support</p>
+        </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="all">
+    <div class="driver-poster">
+        <img src="https://dom-website-prod-cdn-cms.porter.in/Bike_Transporting_copy_21fd4a5b1d/Bike_Transporting_copy_21fd4a5b1d.jpg" alt="">
+        <div class="entries">
+           
+
+            <!-- Add New Vehicle Button -->
+            <div style="display: flex; justify-content: center; margin: 40px 0;">
+                <button id="openVehicleModal" style="padding: 18px 38px; font-size: 1.2rem; border-radius: 30px; background: linear-gradient(90deg, #fffbe7 0%, #ffe7e7 100%); color: #333; border: none; box-shadow: 0 4px 24px rgba(255, 200, 100, 0.25), 0 0 40px 10px #fffbe7; font-weight: 700; letter-spacing: 1px; cursor: pointer; transition: box-shadow 0.3s, background 0.3s; position: relative; overflow: hidden;">
+                    <span style="position: relative; z-index: 2;">➕ Add New Vehicle</span>
+                    <span class="sparkle"></span>
+                </button>
+            </div>
+
+            <!-- Modal Popup for Registration Form -->
+            <div id="vehicleModal" class="modal-bg" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(255,255,255,0.35); z-index:2000; justify-content:center; align-items:center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+                <div class="modal-container" style="background:#fff; border-radius:18px; box-shadow:0 4px 24px rgba(0,0,0,0.13); border:1.5px solid #e0e0e0; width:370px; height:420px; max-width:95vw; max-height:95vh; position:relative; animation:popIn 0.5s cubic-bezier(.68,-0.55,.27,1.55); display:flex; flex-direction:column; justify-content:center; align-items:center; padding:0;">
+                    <button id="closeVehicleModal" style="position:absolute; top:14px; right:14px; background:none; border:none; font-size:1.7rem; color:#aaa; cursor:pointer; transition: color 0.2s;">&times;</button>
+                    <h3 style="text-align:center; font-size:1.7rem; font-weight:900; margin-bottom:24px; margin-top:24px; letter-spacing:1px; color:#222; text-shadow: 0 2px 8px #e0e0ff;">Attach Vehicle Now</h3>
+                    <form id="driverForm" class="registration-form" autocomplete="on" style="width:90%; display:flex; flex-direction:column; gap:20px; align-items:center; text-align:center;">
+                        <div class="vehicle-selection" style="width:100%;">
+                            <div class="vehicle-header" style="display:flex; align-items:center; justify-content:space-between; padding:12px 15px; background:#f8f9fa; border-radius:12px; cursor:pointer; transition:all 0.3s ease;">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <i class="fas fa-truck" style="color:#7b61ff; font-size:1.1rem;"></i>
+                                    <h4 style="color:#2c3e50; font-size:1rem; margin:0; font-weight:600;">Select Vehicle Type</h4>
+                                </div>
+                                <i class="fas fa-chevron-down" style="color:#7b61ff; transition:transform 0.3s ease;"></i>
+                            </div>
+                            <div class="vehicle-options" style="max-height:0; overflow:hidden; transition:max-height 0.3s ease-out;">
+                                <div class="input-group" style="width:100%; margin:10px 0;">
+                                    <select id="vehicleType" name="vehicle" required style="width:100%; padding:10px 0; border:none; background:transparent; color:#2c3e50; text-align:center; outline:none; font-size:0.95rem;">
+                                        <option value="" disabled selected>Choose your vehicle</option>
+                                        <optgroup label="Mini Trucks">
+                                            <option value="tata_ace">Tata Ace</option>
+                                            <option value="mini_truck">Mini Truck</option>
+                                            <option value="pickup_8ft">Pickup 8ft</option>
+                                            <option value="pickup_7ft">Pickup 7ft</option>
+                                        </optgroup>
+                                        <optgroup label="Heavy Vehicles">
+                                            <option value="tata_407">Tata 407</option>
+                                            <option value="eicher_14ft">Eicher 14ft</option>
+                                            <option value="eicher_17ft">Eicher 17ft</option>
+                                            <option value="eicher_19ft">Eicher 19ft</option>
+                                        </optgroup>
+                                        <optgroup label="Other Vehicles">
+                                            <option value="tempo">Tempo</option>
+                                            <option value="bike">Bike</option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+                                <div class="error-message" id="vehicleError" style="margin:0 0 10px 0; color:#222; text-align:center; font-size:0.85rem;"></div>
+                            </div>
+                        </div>
+                        <div class="form-divider" style="width:100%; height:1px; background:linear-gradient(to right, transparent, #e0e0e0, transparent); margin:0;"></div>
+                        <div class="input-group" style="width:100%;">
+                            <i class="fas fa-user" style="color:#222;"></i>
+                            <input type="text" id="driverName" name="name" placeholder="Your Name" required style="color:#222; text-align:center;">
+                        </div>
+                        <div class="error-message" id="nameError" style="margin-bottom:8px; color:#222; text-align:center;"></div>
+                        <div class="input-group" style="width:100%;">
+                            <i class="fas fa-phone" style="color:#222;"></i>
+                            <input type="tel" id="driverMobile" name="mobile" placeholder="Mobile Number" required pattern="[0-9]{10}" style="color:#222; text-align:center;">
+                        </div>
+                        <div class="error-message" id="mobileError" style="margin-bottom:8px; color:#222; text-align:center;"></div>
+                        <div class="input-group" style="width:100%;">
+                            <i class="fas fa-envelope" style="color:#222;"></i>
+                            <input type="email" id="driverMail" name="mail" placeholder="Mail ID" required style="color:#222; text-align:center;">
+                        </div>
+                        <div class="error-message" id="mailError" style="margin-bottom:8px; color:#222; text-align:center;"></div>
+                        <div class="input-group" style="width:100%;">
+                            <i class="fas fa-map-marker-alt" style="color:#222;"></i>
+                            <input type="text" id="driverSource" name="source" placeholder="Source Location" required style="color:#222; text-align:center;">
+                        </div>
+                        <div class="error-message" id="sourceError" style="margin-bottom:8px; color:#222; text-align:center;"></div>
+                        <button type="submit" class="submit-button" style="margin-top:8px; width:100%; padding:14px 0; border-radius:18px; background:linear-gradient(90deg,#7b61ff,#5ee7df); color:#fff; font-weight:900; font-size:1.1rem; border:none; box-shadow:0 2px 12px #eee; cursor:pointer; transition:background 0.2s, box-shadow 0.2s, transform 0.15s; position:relative; overflow:hidden; letter-spacing:1px; text-align:center;">
+                            <span style="position:relative;z-index:2;">REGISTER VEHICLE</span>
+                            <span class="sparkle"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Success Popup -->
+            <div id="driver-success-message" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(255,255,255,0.35); z-index:3000; justify-content:center; align-items:center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+                <div class="modal-container success-animate" id="successModalContainer" style="background:#fff; border-radius:24px; box-shadow:0 4px 24px rgba(0,0,0,0.13); border:1.5px solid #e0e0e0; width:440px; height:520px; max-width:98vw; max-height:98vh; position:relative; text-align:center; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:0; opacity:0; transform: scale(0.85); pointer-events:none;">
+                    <button id="closeSuccessModal" style="position:absolute; top:18px; right:18px; background:none; border:none; font-size:2rem; color:#aaa; cursor:pointer; transition: color 0.2s, transform 0.2s; z-index:2;">&times;</button>
+                    
+                    <div class="success-icon-container" style="position:relative; width:100px; height:100px; margin-bottom:24px;">
+                        <div class="success-circle" style="position:absolute; top:0; left:0; width:100%; height:100%; border:4px solid #27ae60; border-radius:50%; animation:circleExpand 0.6s ease-out;"></div>
+                        <i class="fas fa-check-circle" style="color:#27ae60; font-size:3.5rem; position:relative; z-index:2; animation:checkmarkPop 0.5s 0.2s cubic-bezier(0.68,-0.55,0.265,1.55) forwards; opacity:0; transform:scale(0);"></i>
+                    </div>
+
+                    <h2 style="font-weight:900; color:#222; font-size:1.8rem; margin-bottom:12px; opacity:0; transform:translateY(20px); animation:slideUp 0.5s 0.4s forwards;">Registration Successful!</h2>
+                    
+                    <div class="success-details">
+                        <div class="detail-item">
+                            <i class="fas fa-truck"></i>
+                            <p id="selectedVehicle">Vehicle Type: <span>Tata Ace</span></p>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <p>Registration Time: <span id="registrationTime"></span></p>
+                        </div>
+                    </div>
+
+                    <p style="color:#444; font-size:1.1rem; margin-bottom:24px; opacity:0; transform:translateY(20px); animation:slideUp 0.5s 0.6s forwards;">Thank you for registering your vehicle.<br>We will contact you soon.</p>
+                    
+                    <button id="registerAnotherBtn" style="background:linear-gradient(90deg,#7b61ff,#5ee7df); color:#fff; padding:16px 32px; border-radius:12px; border:none; font-weight:700; margin-top:8px; box-shadow:0 4px 15px rgba(123,97,255,0.2); cursor:pointer; font-size:1.1rem; transition: all 0.3s ease; opacity:0; transform:translateY(20px); animation:slideUp 0.5s 0.7s forwards;">
+                        <i class="fas fa-plus-circle" style="margin-right:8px;"></i>Register Another Vehicle
+                    </button>
+                    
+                    <div id="confetti"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="text">
+        <h1>Attach Mini Truck Or Bike </h1>
+        <p>Earn money by delivering goods, courier and packages. Get a part time or full time delivery job</p>
+    </div>
+    <div class="stactic-poster">
+        <img class="img" src="./images/stat6ic-poster-1.png" alt="">
+    </div>
+    <div class="stactic-poster">
+        <img class="img" src="./images/static-poster-2.png" alt="">
+        <img class="video" src="https://d35ppnqksufxmo.cloudfront.net/frontend_website/77271d6ed88726ad36c6c55bc117ba4a.gif" alt="">
+    </div>
+   <div class="benefits">
+       <h3>ADDITIONAL BENEFITS</h3>
+       <div class="hr"></div>
+       <img src="images\static-poster-3.png" alt="">
+   </div>
+   <div class="people">
+       <h3>CHANGING LIFE OF PEOPLE</h3>
+       <div class="hr"></div>
+       <img src="images\static-poster-4.png" alt="">
+   </div>
+   <div class="own">
+       <h3>OWN MULTIPLE VEHICLES?</h3>
+       <div class="hr"></div>
+       <div class="ace-tempo">
+           <img src="https://d35ppnqksufxmo.cloudfront.net/frontend_website/740f0c2f4370a05eb8e93fe0052d6d0e.jpg" alt="" class="ace-pic">
+           <div class="texts">
+               <h4>If you are a fleet owner and own multiple vehicles</h4>
+               <p>
+            Keeping track of your vehicle fleet and optimising their efficiency can be a huge challenge. Partner with Porter to boost your earnings and manage your vehicles easily.</p>
+            <button class="contact-us" onclick="window.location.href='support.html'" >CONTACT US</button>
+           </div>
+       </div>
+   </div>
+   <div class="accorbody">
+    <h3>FREQUENTLY ASKED QUESTIONS</h3>
+    <div class="hr"></div>
+    <div class="accordion" id="accordionPanelsStayOpenExample">
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingOne">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseOne" aria-expanded="true"
+                    aria-controls="panelsStayOpen-collapseOne">
+                    How to attach Tata ace or any goods vehicle in Porter?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseOne" class="accordion-collapse collapse show"
+                aria-labelledby="panelsStayOpen-headingOne">
+                <div class="accordion-body">
+                    Porter is an app based mini truck and bike booking service. Just log in, choose from a
+                    number of
+                    mini-truck options or 2-wheeler and book! Get a verified driver and vehicle with an ETA
+                    of under
+                    15 minutes.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingTwo">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseTwo" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseTwo">
+                    How to attach two wheeler in Porter?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseTwo" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingTwo">
+                <div class="accordion-body">
+                    1.Download Porter App <br>
+                    2.Select pick up and delivery destination. <br>
+                    3.Choose and rent from 2 wheeler and various mini trucks options (Tata Ace, Pickup 8ft,
+                    Pickup
+                    7ft, Tempo etc) <br>
+                    4.Vehicle arrives in under 15 minutes
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    Can I attach my tata ace on a monthly contract or rent mini trucks on monthly basis?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    1.Sign into the Porter app. <br>
+                    2.Browse through the list of available vehicles (Tata Ace, Pickup 8ft, 2 wheeler etc)
+                    and pick
+                    the one that suits your moving needs. <br>
+                    3. Set your pick up and drop off location. <br>
+                    4.Enter a few additional details, apply coupons to get exciting discounts, and confirm
+                    your
+                    booking. <br>
+                    5.Sit back and relax- our verified driver partners and technology will do the rest.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    What documents and permits do I need to on-board Porter?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    Yes, Porter provides intercity & interstate services as well. The intercity & interstate
+                    service
+                    allows you to deliver goods anywhere within 300 km radius from the city center.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    Does porter provide labour (loading/unloading) service?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    Yes, Porter has lauched a new category called the "Driver-Helper" category, where the
+                    Driver-partner will help in loading and unloading facility. Our Driver-Partner will
+                    assist you
+                    in loading and unloading goods from the ground to the ground floor.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    What are charges for a porter truck and porter bike delivery service?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    The charges for hiring a porter truck and porter bike are based on the number of
+                    kilometres
+                    travelled, type of vehicle and differs from locality to locality. You can also check the
+                    estimate tab on the Porter page to get an exact idea of your trip amount.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    Does Porter provide Packers and Movers services?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    We have launched Packers and Movers services in Bangalore, Mumbai, Hyderabad, Pune and
+                    Chennai,
+                    and will be launching soon in other cities. To avail or enquire about this, call 4410
+                    4410 (add
+                    your city code).
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    Does Porter provide mini trucks like tata ace on monthly contract?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    No, we do not provide mini trucks on fixed monthly contract. For business solutions by
+                    Porter,
+                    visit Porter for Enterprise page.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    Does Porter deliver laptop?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    Yes, we happily deliver laptop, documents, gadgets, lunch boxes, forgotten keys, etc via
+                    Porter's two wheeler service.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#panelsStayOpen-collapseThree" aria-expanded="false"
+                    aria-controls="panelsStayOpen-collapseThree">
+                    How long does it take to deliver?
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseThree" class="accordion-collapse collapse"
+                aria-labelledby="panelsStayOpen-headingThree">
+                <div class="accordion-body">
+                    The distance & traffic play a major role in determining the delivery time, but we
+                    guarantee same
+                    day delivery.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    <div class="knowus" style="color: white;">
+        <div id="know-main">
+            <h3 id="porter">PORTER</h3>
+            <ul class="porter">
+                <li>Send anything</li>
+                <li>anywhere</li>
+                <li>anytime</li>
+            </ul>
+        </div>
+        <div id="know-company">
+            <h3>Company</h3>
+            <ul>
+                <li><a href="">About us</a></li>
+                <li><a href="">Offers</a></li>
+                <li><a href="">Careers</a></li>
+                <li><a href="">Blog</a></li>
+            </ul>
+        </div>
+        <div id="know-services">
+            <h3>Services</h3>
+            <ul>
+                <li><a href="Cab.html">Cab</a></li>
+                <li><a href="City Tempo.html">City Tempo</a></li>
+                <li><a href="Enterprise.html">For Enterprise</a></li>
+                <li><a href="Packers.html">Packers & Movers</a></li>
+            </ul>
+        </div>
+        <div id="know-support">
+            <h3>Support</h3>
+            <ul>
+                <li><a href="#" onclick="openChatWindow()"><i class="fab fa-whatsapp"></i> Chat with us</a></li>
+                <li><a href="#" onclick="openHelpCenter()">Need Help?</a></li>
+                <li><a href="#" onclick="openTermsOfService()">Terms of Service</a></li>
+                <li><a href="#" onclick="openInsuranceFAQs()">Insurance FAQs</a></li>
+            </ul>
+        </div>
+        <div id="know-app" style="display: flex; flex-direction: column; align-items: flex-start; min-width: 180px;">
+            <h3>Download App</h3>
+            <div id="dowapp" style="display: flex; flex-direction: column; gap: 14px; align-items: flex-start;">
+                <a href="https://play.google.com/store/apps/details?id=com.porter.app" target="_blank" rel="noopener noreferrer">
+                    <img id="img-1" src="https://www.freepnglogos.com/uploads/play-store-logo-png/play-store-logo-nisi-filters-australia-11.png" alt="Download from Play Store" style="width: 170px; height: 54px; object-fit: contain; margin-bottom: 6px;">
+                </a>
+                <a href="https://apps.apple.com/in/app/porter-delivery-shifting/id1455783640" target="_blank" rel="noopener noreferrer">
+                    <img id="img-2" src="https://www.logo.wine/a/logo/App_Store_(iOS)/App_Store_(iOS)-Badge-Logo.wine.svg" alt="Download from App Store" style="width: 170px; height: 54px; object-fit: contain;">
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="knowus cities" style="color: white; cursor: pointer;">
+        <div>
+            <h3>We are here</h3>
+            <ul>
+                <li onclick="setcity('mumbai')">Mumbai</li>
+                <li onclick="setcity('ahmedabad')">Ahmedabad</li>
+                <li onclick="setcity('lucknow')">Lucknow</li>
+            </ul>
+        </div>
+        <div>
+            <ul>
+                <li onclick="setcity('delhi')">Delhi NCR</li>
+                <li onclick="setcity('jaipur')">Jaipur</li>
+                <li onclick="setcity('coimbtore')">Coimbatore</li>
+            </ul>
+        </div>
+        <div>
+            <ul>
+                <li onclick="setcity('banglore')">Bangalore</li>
+                <li onclick="setcity('pune')">Pune</li>
+                <li onclick="setcity('indore')">Indore</li>
+            </ul>
+        </div>
+        <div>
+            <ul>
+                <li onclick="setcity('hydrabad')">Hyderabad</li>
+                <li onclick="setcity('kolkata')">Kolkata</li>
+                <li onclick="setcity('nagpur')">Nagpur</li>
+            </ul>
+        </div>
+        <div>
+            <ul>
+                <li onclick="setcity('chennai')">Chennai</li>
+                <li onclick="setcity('surat')">Surat</li>
+                <li onclick="setcity('chandigarh')">Chandigarh</li>
+            </ul>
+        </div>
+    </div>
+    <div class="last-foot">
+        <div id="sociallink">
+            <a href="https://www.facebook.com/porterdelivery" target="_blank" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+            <a href="https://twitter.com/porterdelivery" target="_blank" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="https://www.youtube.com/c/PorterDelivery" target="_blank" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+            <a href="https://www.instagram.com/porterdelivery" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        </div>
+        <div class="text">
+            <p style="margin: 0;">2025 Trackify Logistics Solutions Pvt. Ltd.<br>CIN: U74999MH2014PTC306120</p>
+        </div>
+    </div>
+</div>
+
+
+    <div class="screen-div">
+        <div class="track-order">
+            <div class="track-head">
+                <h3>Track Order</h3>
+                <img  class="close" src="./images/close-line.png" alt="" >
+            </div>
+            <div class="inputs">
+                <input type="text" placeholder="CRN">
+                <input type="text" placeholder="+91-">
+                <button>TRACK ORDER</button>
+            </div>
+            <div class="track-foot">
+                <p>For Packers & Movers related query, br
+                   <br> call us at <a>022 4410 4444</a></p>
+                <img src="./images/accept-call.png" alt="" class="caller-icon">
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+<script>
+    var tracker = document.querySelector(".screen-div")
+    tracker.style.display = "none"
+
+    document.querySelector(".track-btn")?.addEventListener("click", function () {
+        tracker.style.display = "block"
+    })
+
+    document.querySelector(".close")?.addEventListener("click", function () {
+        tracker.style.display = "none"
+    })
+
+    function setcity(city){
+         localStorage.setItem("cityname",city)
+         window.location.href="cityobj.html"
+    }
+
+    // Sparkle effect
+    function addSparkles(btn) {
+        const sparkle = btn.querySelector('.sparkle');
+        if (!sparkle) return;
+        sparkle.innerHTML = '';
+        for (let i = 0; i < 12; i++) {
+            const s = document.createElement('span');
+            s.style.position = 'absolute';
+            s.style.left = Math.random() * 100 + '%';
+            s.style.top = Math.random() * 100 + '%';
+            s.style.width = s.style.height = Math.random() * 4 + 2 + 'px';
+            s.style.background = 'radial-gradient(circle, #fffbe7 60%, #ffe7e7 100%)';
+            s.style.borderRadius = '50%';
+            s.style.opacity = 0.7;
+            s.style.filter = 'blur(0.5px)';
+            s.style.animation = `sparkleAnim 1.2s linear ${Math.random()}s infinite`;
+            sparkle.appendChild(s);
+        }
+    }
+
+    // Confetti effect for success
+    function showConfetti() {
+        const colors = ['#7b61ff', '#5ee7df', '#27ae60', '#ffd700'];
+        const shapes = ['circle', 'square', 'triangle'];
+        
+        for (let i = 0; i < 50; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            
+            // Random properties
+            const size = Math.random() * 10 + 5;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const shape = shapes[Math.floor(Math.random() * shapes.length)];
+            
+            // Style the confetti
+            confetti.style.width = `${size}px`;
+            confetti.style.height = `${size}px`;
+            confetti.style.background = color;
+            confetti.style.left = `${Math.random() * 100}%`;
+            confetti.style.animationDuration = `${Math.random() * 1 + 0.5}s`;
+            confetti.style.animationDelay = `${Math.random() * 0.5}s`;
+            
+            // Add shape
+            if (shape === 'circle') {
+                confetti.style.borderRadius = '50%';
+            } else if (shape === 'triangle') {
+                confetti.style.clipPath = 'polygon(50% 0%, 0% 100%, 100% 100%)';
+            }
+            
+            confettiDiv.appendChild(confetti);
+            
+            // Remove confetti after animation
+            setTimeout(() => confetti.remove(), 1500);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const openBtn = document.getElementById('openVehicleModal');
+        const modal = document.getElementById('vehicleModal');
+        const closeBtn = document.getElementById('closeVehicleModal');
+        const form = document.getElementById('driverForm');
+        const successPopup = document.getElementById('driver-success-message');
+
+        // Open modal
+        if (openBtn && modal) {
+            openBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+                setTimeout(() => {
+                    modal.scrollIntoView({behavior:'smooth', block:'center'});
+                }, 100);
+                addSparkles(openBtn);
+            });
+        }
+        // Close modal by close button
+        if (closeBtn && modal) {
+            closeBtn.addEventListener('click', function() {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            });
+        }
+        // Close modal by clicking outside
+        if (modal) {
+            modal.addEventListener('mousedown', function(e) {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        }
+        // Close success popup by clicking outside
+        if (successPopup) {
+            successPopup.addEventListener('mousedown', function(e) {
+                if (e.target === successPopup) {
+                    successPopup.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        }
+        // Keyboard ESC to close
+        window.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                if (modal && modal.style.display === 'flex') {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+                if (successPopup && successPopup.style.display === 'flex') {
+                    successPopup.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            }
+        });
+        // Form validation and submit
+        if (form) {
+            form.onsubmit = function(event) {
+                event.preventDefault();
+                let valid = true;
+                document.getElementById('nameError').textContent = '';
+                document.getElementById('mobileError').textContent = '';
+                document.getElementById('mailError').textContent = '';
+                document.getElementById('sourceError').textContent = '';
+                document.getElementById('vehicleError').textContent = '';
+
+                if (!form.vehicleType.value) {
+                    document.getElementById('vehicleError').textContent = 'Please select a vehicle type.';
+                    valid = false;
+                }
+                if (!form.driverName.value.trim()) {
+                    document.getElementById('nameError').textContent = 'Please enter your name.';
+                    valid = false;
+                }
+                if (!/^\d{10}$/.test(form.driverMobile.value.trim())) {
+                    document.getElementById('mobileError').textContent = 'Enter a valid 10-digit mobile number.';
+                    valid = false;
+                }
+                if (!form.driverMail.value.trim()) {
+                    document.getElementById('mailError').textContent = 'Please enter your mail ID.';
+                    valid = false;
+                }
+                if (!form.driverSource.value.trim()) {
+                    document.getElementById('sourceError').textContent = 'Please enter source location.';
+                    valid = false;
+                }
+                if (!valid) return;
+                
+                // Hide the registration modal
+                modal.style.display = 'none';
+                
+                // Show success message with animation
+                const successPopup = document.getElementById('driver-success-message');
+                const successModal = document.getElementById('successModalContainer');
+                
+                if (successPopup && successModal) {
+                    // Update registration details
+                    const selectedVehicle = form.vehicleType.options[form.vehicleType.selectedIndex].text;
+                    document.getElementById('selectedVehicle').innerHTML = `Vehicle Type: <span style="color:#222; font-weight:600;">${selectedVehicle}</span>`;
+                    
+                    // Set registration time
+                    const now = new Date();
+                    const timeString = now.toLocaleTimeString('en-US', { 
+                        hour: '2-digit', 
+                        minute: '2-digit',
+                        hour12: true 
+                    });
+                    document.getElementById('registrationTime').textContent = timeString;
+                    
+                    successPopup.style.display = 'flex';
+                    document.body.style.overflow = 'hidden';
+                    
+                    // Trigger animation
+                    setTimeout(() => {
+                        successModal.classList.remove('close');
+                        successModal.classList.add('open');
+                        successModal.style.opacity = '1';
+                        successModal.style.transform = 'scale(1)';
+                        successModal.style.pointerEvents = 'auto';
+                    }, 10);
+                    
+                    // Show confetti effect
+                    showConfetti();
+                }
+            };
+        }
+        // Reset form and show modal again
+        window.resetDriverForm = function() {
+            if (form && modal && successPopup) {
+                form.reset();
+                modal.style.display = 'flex';
+                successPopup.style.display = 'none';
+                document.body.style.overflow = 'hidden';
+            }
+        };
+    });
+
+    // Footer link functionality
+    function openChatWindow() {
+        // Open WhatsApp chat with your support number
+        window.open('https://wa.me/+919359232381', '_blank');
+    }
+
+    function openHelpCenter() {
+        // Create and show help center modal
+        const helpModal = document.createElement('div');
+        helpModal.className = 'modal-overlay';
+        helpModal.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Help Center</h2>
+                    <span class="modal-close" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <h3>Contact Support</h3>
+                    <p>Phone: +91 9359232381</p>
+                    <p>Email: support@trackify.com</p>
+                    <p>Hours: 24/7</p>
+                    
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li>FAQ</li>
+                        <li>Track Order</li>
+                        <li>Report Issue</li>
+                    </ul>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(helpModal);
+    }
+
+    function openTermsOfService() {
+        // Create and show terms of service modal
+        const tosModal = document.createElement('div');
+        tosModal.className = 'modal-overlay';
+        tosModal.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Terms of Service</h2>
+                    <span class="modal-close" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <h3>1. Acceptance of Terms</h3>
+                    <p>By accessing and using Trackify's services, you agree to these terms.</p>
+                    
+                    <h3>2. Service Description</h3>
+                    <p>Trackify provides logistics and transportation services.</p>
+                    
+                    <h3>3. User Obligations</h3>
+                    <p>Users must provide accurate information and maintain account security.</p>
+                    
+                    <h3>4. Privacy Policy</h3>
+                    <p>Your use of our services is also governed by our Privacy Policy.</p>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(tosModal);
+    }
+
+    function openInsuranceFAQs() {
+        // Create and show insurance FAQs modal
+        const faqModal = document.createElement('div');
+        faqModal.className = 'modal-overlay';
+        faqModal.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Insurance FAQs</h2>
+                    <span class="modal-close" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="faq-item">
+                        <h3>What is covered under the insurance?</h3>
+                        <p>Our insurance covers damage, loss, or theft during transit.</p>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <h3>How do I make a claim?</h3>
+                        <p>Contact our support team within 24 hours of delivery.</p>
+                    </div>
+                    
+                    <div class="faq-item">
+                        <h3>What is the maximum coverage?</h3>
+                        <p>Coverage up to ₹10,000 for standard deliveries.</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(faqModal);
+    }
+
+    function showSuccessModal() {
+        const overlay = document.getElementById('driver-success-message');
+        const modal = document.getElementById('successModalContainer');
+        if (overlay && modal) {
+            overlay.style.display = 'flex';
+            setTimeout(() => {
+                modal.classList.remove('close');
+                modal.classList.add('open');
+                modal.style.opacity = '1';
+                modal.style.transform = 'scale(1)';
+                modal.style.pointerEvents = 'auto';
+            }, 10);
+        }
+    }
+
+    function hideSuccessModal() {
+        const overlay = document.getElementById('driver-success-message');
+        const modal = document.getElementById('successModalContainer');
+        if (overlay && modal) {
+            modal.classList.remove('open');
+            modal.classList.add('close');
+            modal.style.pointerEvents = 'none';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                modal.classList.remove('close');
+                modal.style.opacity = '0';
+                modal.style.transform = 'scale(0.85)';
+            }, 320);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const closeBtn = document.getElementById('closeSuccessModal');
+        const registerAnotherBtn = document.getElementById('registerAnotherBtn');
+        if (closeBtn) closeBtn.onclick = hideSuccessModal;
+        if (registerAnotherBtn) registerAnotherBtn.onclick = function() {
+            hideSuccessModal();
+            setTimeout(() => { resetDriverForm(); }, 350);
+        };
+        // ESC key closes success modal
+        window.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const overlay = document.getElementById('driver-success-message');
+                if (overlay && overlay.style.display === 'flex') hideSuccessModal();
+            }
+        });
+        // Click outside closes success modal
+        const overlay = document.getElementById('driver-success-message');
+        if (overlay) {
+            overlay.addEventListener('mousedown', function(e) {
+                if (e.target === overlay) hideSuccessModal();
+            });
+        }
+    });
+
+    // Replace old show logic with new
+    window.showSuccessModal = showSuccessModal;
+
+    // Add this to your existing script section
+    document.addEventListener('DOMContentLoaded', function() {
+        const vehicleHeader = document.querySelector('.vehicle-header');
+        const vehicleOptions = document.querySelector('.vehicle-options');
+        const chevronIcon = vehicleHeader.querySelector('.fa-chevron-down');
+        
+        vehicleHeader.addEventListener('click', function() {
+            const isOpen = vehicleOptions.style.maxHeight !== '0px';
+            
+            if (isOpen) {
+                // Smooth closing animation
+                vehicleOptions.style.maxHeight = vehicleOptions.scrollHeight + 'px';
+                // Force reflow
+                vehicleOptions.offsetHeight;
+                vehicleOptions.style.maxHeight = '0';
+                chevronIcon.style.transform = 'rotate(0deg)';
+                vehicleHeader.style.background = '#f8f9fa';
+                
+                // Add closing class for additional effects
+                vehicleOptions.classList.add('closing');
+                setTimeout(() => {
+                    vehicleOptions.classList.remove('closing');
+                }, 300);
+            } else {
+                // Smooth opening animation
+                vehicleOptions.style.maxHeight = '0';
+                // Force reflow
+                vehicleOptions.offsetHeight;
+                vehicleOptions.style.maxHeight = vehicleOptions.scrollHeight + 'px';
+                chevronIcon.style.transform = 'rotate(180deg)';
+                vehicleHeader.style.background = '#f0f2ff';
+            }
+        });
+
+        // Open vehicle options if there's an error
+        const vehicleError = document.getElementById('vehicleError');
+        if (vehicleError && vehicleError.textContent) {
+            vehicleOptions.style.maxHeight = vehicleOptions.scrollHeight + 'px';
+            chevronIcon.style.transform = 'rotate(180deg)';
+            vehicleHeader.style.background = '#f0f2ff';
+        }
+    });
+</script>
+<style>
+/* Modern attractive modal form styles */
+.modal-container form .input-group {
+  display: flex;
+  align-items: center;
+  background: #f7f8fa;
+  border-radius: 12px;
+  border: 1.5px solid #e0e0e0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  margin-bottom: 6px;
+  padding: 0 12px;
+  height: 38px;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.modal-container form .input-group select {
+  width: 100%;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: #222;
+  font-size: 1rem;
+  text-align: center;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+.modal-container form .input-group select:focus {
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+
+.modal-container form .input-group select option {
+  color: #222;
+  background: #fff;
+  padding: 10px;
+  text-align: center;
+}
+
+.modal-container form .input-group:focus-within {
+  border-color: #a3bffa;
+  box-shadow: 0 2px 8px rgba(163,191,250,0.18);
+  background: #f3f7ff;
+}
+
+.modal-container form .input-group i {
+  color: #222;
+  font-size: 1.1rem;
+  margin-right: 10px;
+}
+.modal-container form .input-group input {
+  border: none !important;
+  outline: none !important;
+  background: transparent;
+  font-size: 1rem;
+  flex: 1;
+  color: #222;
+  padding: 8px 0;
+  text-align: center;
+  box-shadow: none !important;
+}
+.modal-container form .input-group input:focus {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.modal-container form .input-group input::placeholder {
+  color: #222 !important;
+  opacity: 1;
+  text-align: center;
+}
+.modal-container form .error-message {
+  color: #222 !important;
+  text-align: center;
+}
+.submit-button {
+  margin-top: 4px;
+  width: 100%;
+  padding: 10px 0;
+  border-radius: 16px;
+  background: linear-gradient(90deg,#7b61ff,#5ee7df);
+  color: #fff;
+  font-weight: 900;
+  font-size: 1rem;
+  border: none;
+  box-shadow: 0 1px 6px #eee;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 1px;
+}
+.submit-button:hover {
+  background: linear-gradient(90deg,#5ee7df,#7b61ff);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 4px 16px #e0e0ff;
+}
+/* Success popup button */
+#driver-success-message .modal-container button {
+  background: linear-gradient(90deg,#7b61ff,#5ee7df);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 12px;
+  transition: background 0.2s, transform 0.15s;
+}
+#driver-success-message .modal-container button:hover {
+  background: linear-gradient(90deg,#5ee7df,#7b61ff);
+  transform: translateY(-2px) scale(1.03);
+}
+@keyframes popInModal {
+  0% { opacity: 0; transform: scale(0.85); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes popOutModal {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.85); }
+}
+.success-animate.open {
+  animation: popInModal 0.38s cubic-bezier(.68,-0.55,.27,1.55) forwards;
+  pointer-events: auto;
+}
+.success-animate.close {
+  animation: popOutModal 0.32s cubic-bezier(.68,-0.55,.27,1.55) forwards;
+  pointer-events: none;
+}
+#closeSuccessModal:hover {
+  color: #7b61ff;
+  transform: scale(1.18) rotate(90deg);
+}
+#registerAnotherBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(123,97,255,0.3);
+  background: linear-gradient(90deg,#5ee7df,#7b61ff);
+}
+
+/* Updated Vehicle Selection Styles */
+.vehicle-selection {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.vehicle-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 15px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.vehicle-header:hover {
+    background: #f0f2ff;
+}
+
+.vehicle-options {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #fff;
+    opacity: 1;
+    transform-origin: top;
+}
+
+.vehicle-options.closing {
+    opacity: 0;
+    transform: scaleY(0.95);
+    transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.2s ease-out,
+                transform 0.2s ease-out;
+}
+
+.vehicle-options.active {
+    max-height: 300px;
+    opacity: 1;
+    transform: scaleY(1);
+}
+
+/* Add smooth transition for the chevron icon */
+.vehicle-header .fa-chevron-down {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Add subtle shadow when open */
+.vehicle-selection:has(.vehicle-options[style*="max-height"]:not([style*="max-height: 0"])) {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* Select Styles */
+.modal-container form .input-group select {
+    width: 100%;
+    padding: 10px 0;
+    border: none;
+    background: transparent;
+    color: #2c3e50;
+    font-size: 0.95rem;
+    text-align: center;
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    transition: all 0.3s ease;
+}
+
+.modal-container form .input-group select:focus {
+    border: none;
+    outline: none;
+    box-shadow: none;
+    color: #7b61ff;
+}
+
+.modal-container form .input-group select option {
+    color: #2c3e50;
+    background: #fff;
+    padding: 10px;
+    text-align: center;
+}
+
+.modal-container form .input-group select optgroup {
+    color: #7b61ff;
+    font-weight: 600;
+    background: #f8f9fa;
+    padding: 8px;
+}
+
+.modal-container form .input-group select optgroup option {
+    color: #2c3e50;
+    font-weight: normal;
+    padding: 8px 12px;
+}
+
+.form-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #e0e0e0, transparent);
+    margin: 0;
+    opacity: 0.6;
+}
+
+/* Success Modal Animations */
+@keyframes circleExpand {
+    0% {
+        transform: scale(0);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
+
+@keyframes checkmarkPop {
+    0% {
+        opacity: 0;
+        transform: scale(0);
+    }
+    70% {
+        transform: scale(1.2);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes slideUp {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.success-animate {
+    animation: modalPop 0.5s cubic-bezier(0.68,-0.55,0.265,1.55) forwards;
+}
+
+@keyframes modalPop {
+    0% {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    70% {
+        transform: scale(1.05);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+#registerAnotherBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(123,97,255,0.3);
+    background: linear-gradient(90deg,#5ee7df,#7b61ff);
+}
+
+#closeSuccessModal:hover {
+    color: #7b61ff;
+    transform: rotate(90deg);
+}
+
+/* Confetti Styles */
+.confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #7b61ff;
+    opacity: 0;
+    animation: confettiFall 1s ease-in forwards;
+}
+
+.confetti:nth-child(2n) {
+    background: #5ee7df;
+}
+
+.confetti:nth-child(3n) {
+    background: #27ae60;
+}
+
+.confetti:nth-child(4n) {
+    background: #ffd700;
+}
+
+#driver-success-message {
+    background: rgba(255,255,255,0.35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+.footer {
+    margin-top: auto;
+    width: 100%;
+    background: #000;
+}
+.last-foot {
+    width: 100%;
+    padding: 18px 0 8px 0;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.last-foot #sociallink {
+    margin-bottom: 8px;
+}
+.last-foot .text {
+    width: 100%;
+    text-align: center;
+    margin: 0;
+    color: #fff;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+}
+</style>

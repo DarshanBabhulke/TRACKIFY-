@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Invoice</title>
+    <link rel="stylesheet" href="invoice.css">
+</head>
+<body>
+    <div class="invoice-container">
+        <div class="invoice-header">
+            <h1>Porter Cab Services</h1>
+            <p>Invoice #<span id="invoice-number"></span></p>
+            <p>Date: <span id="invoice-date"></span></p>
+        </div>
+
+        <div class="customer-info">
+            <h2>Customer Details</h2>
+            <p><strong>Name:</strong> <span id="customer-name"></span></p>
+            <p><strong>Mobile:</strong> <span id="customer-mobile"></span></p>
+            <p><strong>Pickup Location:</strong> <span id="pickup-location"></span></p>
+            <p><strong>Dropoff Location:</strong> <span id="dropoff-location"></span></p>
+        </div>
+
+        <div class="trip-details">
+            <h2>Trip Details</h2>
+            <p><strong>Cab:</strong> <span id="cab-name"></span></p>
+            <p><strong>Distance:</strong> <span id="distance"></span> km</p>
+            <p><strong>Trip Type:</strong> <span id="trip-type"></span></p>
+            <p><strong>Payment Mode:</strong> <span id="payment-mode"></span></p>
+        </div>
+
+        <div class="fare-summary">
+            <h2>Fare Summary</h2>
+            <p><strong>Base Fare:</strong> ₹<span id="base-fare"></span></p>
+            <p><strong>Tax (5% GST):</strong> ₹<span id="tax-amount"></span></p>
+            <hr>
+            <p class="total-amount"><strong>Total Amount:</strong> ₹<span id="total-fare"></span></p>
+        </div>
+
+        <div class="invoice-footer">
+            <p>Thank you for choosing Porter! Have a safe journey.</p>
+            <button onclick="window.print()">Download Invoice</button>
+        </div>
+    </div>
+
+    <script>
+        const booking = JSON.parse(localStorage.getItem('bookingDetails'));
+
+        document.getElementById('customer-name').innerText = booking.name;
+        document.getElementById('customer-mobile').innerText = booking.mobile;
+        document.getElementById('pickup-location').innerText = booking.pickup;
+        document.getElementById('dropoff-location').innerText = booking.dropoff;
+        document.getElementById('cab-name').innerText = booking.cab;
+        document.getElementById('distance').innerText = booking.distance;
+        document.getElementById('trip-type').innerText = booking.tripType;
+        document.getElementById('payment-mode').innerText = booking.payment;
+
+        let baseFare = parseFloat(booking.price.replace('₹', ''));
+        let taxAmount = (baseFare * 0.05).toFixed(2);
+        let totalFare = (baseFare + parseFloat(taxAmount)).toFixed(2);
+
+        document.getElementById('base-fare').innerText = baseFare;
+        document.getElementById('tax-amount').innerText = taxAmount;
+        document.getElementById('total-fare').innerText = totalFare;
+
+        document.getElementById('invoice-number').innerText = Math.floor(Math.random() * 100000);
+        document.getElementById('invoice-date').innerText = new Date().toLocaleDateString();
+    </script>
+</body>
+</html>

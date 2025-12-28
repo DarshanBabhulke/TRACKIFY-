@@ -1,0 +1,128 @@
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to right, #e0f7fa, #e3f2fd);
+  margin: 0;
+  padding: 40px;
+  color: #333;
+}
+
+.invoice-box {
+  max-width: 800px;
+  margin: auto;
+  padding: 40px 50px;
+  background: #ffffff;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  border: 2px solid #d6eaf8;
+  position: relative;
+  animation: fadeIn 0.8s ease-in-out;
+}
+
+h2 {
+  text-align: center;
+  font-size: 32px;
+  margin-bottom: 30px;
+  color: #1e88e5;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  border-bottom: 2px solid #bbdefb;
+  padding-bottom: 10px;
+}
+
+.invoice-header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+
+.section {
+  width: 48%;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #4a4a4a;
+}
+
+.right {
+  text-align: right;
+}
+
+.invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+}
+
+.invoice-table th {
+  background: #e3f2fd;
+  color: #1565c0;
+  font-weight: bold;
+  padding: 14px 12px;
+  border-bottom: 2px solid #cfd8dc;
+  text-align: left;
+  font-size: 15px;
+}
+
+.invoice-table td {
+  padding: 12px 12px;
+  border-bottom: 1px solid #eceff1;
+  font-size: 15px;
+}
+
+.summary {
+  font-size: 16px;
+  text-align: right;
+  margin-top: 30px;
+}
+
+.summary p {
+  margin: 6px 0;
+}
+
+.total {
+  font-size: 20px;
+  font-weight: bold;
+  color: #1b5e20;
+}
+
+.footer {
+  font-size: 14px;
+  margin-top: 40px;
+  text-align: left;
+  color: #777;
+}
+
+.signature {
+  margin-top: 40px;
+  text-align: right;
+  font-style: italic;
+  font-size: 16px;
+}
+
+.print-btn {
+  display: block;
+  margin: 40px auto 0;
+  padding: 12px 30px;
+  font-size: 16px;
+  background: linear-gradient(to right, #000000, #42a5f5);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.print-btn:hover {
+  background: linear-gradient(to right, #1976d2, #2196f3);
+}
+
+@keyframes fadeIn {
+  from {
+      opacity: 0;
+      transform: translateY(25px);
+  }
+  to {
+      opacity: 1;
+      transform: translateY(0);
+  }
+}

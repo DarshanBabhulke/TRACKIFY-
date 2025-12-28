@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Porter</title>
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="contact.css">
+
+    <!-- Smooth scroll + custom background style -->
+     
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #1e3c72, #2a5298, #1e3c72, #2a5298);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #fff;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .contact-section {
+            padding: 60px 20px;
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 1.2rem;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .contact-card {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-8px);
+        }
+m 
+        .contact-icon {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .contact-card a {
+            color: #510000;
+            text-decoration: none;
+        }
+
+        .contact-form {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .contact-form h3 {
+            margin-bottom: 20px;
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .btn-submit {
+            background-color: #ffd700;
+            color: #333;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            background-color: #e6c200;
+        }
+
+        .success-message {
+            background-color: rgba(40, 167, 69, 0.8);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .success-message i {
+            margin-right: 8px;
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+</head>
+<body>
+<section class="contact-section">
+    <div class="contact-container">
+        <h2 class="section-title"><i class="fas fa-headset"></i> Contact Us</h2>
+        <p class="subtitle">We’re here to help you with your bookings and queries.</p>
+
+        <div class="contact-grid">
+            <div class="contact-card">
+                <i class="fas fa-phone-volume contact-icon"></i>
+                <h3>Phone</h3>
+                <p><a href="tel:+917777777702">+91 7777 7777 02</a></p>
+            </div>
+
+            <div class="contact-card">
+                <i class="fas fa-envelope-open-text contact-icon"></i>
+                <h3>Email</h3>
+                <p><a href="mailto:support@porter.com">support@porter.com</a></p>
+            </div>
+
+            <div class="contact-card">
+                <i class="fas fa-map-marker-alt contact-icon"></i>
+                <h3>Office Address</h3>
+                <p>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Trackify+Logistics+Solutions+Pvt+Ltd,+City+Vista+Building+A,+Kharadi,+Pune+411014" target="_blank">
+                        Trackify Logistics Solutions Pvt. Ltd., City Vista Building A, Kharadi, Pune, Maharashtra 411014
+                    </a>
+                </p>
+            </div>
+        </div>
+
+        <!-- ✅ Success message box -->
+        <div id="success-message" class="success-message" style="display: none;">
+            <i class="fas fa-check-circle"></i> Message Sent Successfully!
+        </div>
+
+        <form class="contact-form" id="contact-form">
+            <h3><i class="fas fa-paper-plane"></i> Send Us a Message</h3>
+            <input type="text" id="name" placeholder="Your Name" required>
+            <input type="email" id="email" placeholder="Your Email" required>
+            <input type="text" id="subject" placeholder="Subject" required>
+            <textarea id="message" rows="5" placeholder="Your Message..." required></textarea>
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-paper-plane"></i> Send Message
+            </button>
+        </form>
+    </div>
+</section>
+
+<script>
+    emailjs.init("K9LiGqnl0g69thBUd"); // Replace with your EmailJS User ID
+
+    const contactForm = document.getElementById("contact-form");
+    const successMessage = document.getElementById("success-message");
+
+    contactForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+        const subject = document.getElementById("subject").value;
+        const message = document.getElementById("message").value;
+
+        const templateParams = {
+            from_name: name,
+            from_email: email,
+            subject: subject,
+            message: message
+        };
+
+        emailjs.send("service_ib08jr3", "template_usufpkb", templateParams)
+            .then(function(response) {
+                console.log("Email sent successfully!", response);
+                successMessage.style.display = "block";
+                contactForm.reset();
+
+                setTimeout(() => {
+                    successMessage.style.display = "none";
+                }, 3000);
+            })
+            .catch(function(error) {
+                console.error("Email failed to send!", error);
+                alert("Failed to send message. Try again later.");
+            });
+    });
+</script>
+
+</body>
+</html>

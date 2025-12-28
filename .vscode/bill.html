@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Bill</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #0a2472, #1b3b6f, #065a60, #1e4d92);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .bill-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .bill-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #1a237e;
+        }
+
+        .bill-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .bill-number {
+            color: #455a64;
+            font-size: 1.1em;
+        }
+
+        .customer-details, .journey-details {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            font-weight: 600;
+            color: #1a237e;
+        }
+
+        .value {
+            color: #455a64;
+        }
+
+        .fare-summary {
+            background: linear-gradient(135deg, #1a237e, #0d47a1);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .fare-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .total-row {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .print-btn {
+            background: linear-gradient(135deg, #1a237e, #0d47a1);
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #065a60, #1e4d92);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .bill-container {
+                box-shadow: none;
+            }
+            .action-buttons {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .bill-container {
+                padding: 20px;
+            }
+            .detail-row {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bill-container">
+        <div class="bill-header">
+            <h1>Booking Bill</h1>
+            <p class="bill-number" id="billNumber"></p>
+        </div>
+
+        <div class="customer-details">
+            <h3>Customer Details</h3>
+            <div class="detail-row">
+                <span class="label">Name:</span>
+                <span class="value" id="customerName"></span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Phone:</span>
+                <span class="value" id="customerPhone"></span>
+            </div>
+        </div>
+
+        <div class="journey-details">
+            <h3>Journey Details</h3>
+            <div class="detail-row">
+                <span class="label">Pickup Location:</span>
+                <span class="value" id="pickupLocation"></span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Drop Location:</span>
+                <span class="value" id="dropLocation"></span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Vehicle Type:</span>
+                <span class="value" id="vehicleType"></span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Distance:</span>
+                <span class="value" id="totalDistance"></span>
+            </div>
+        </div>
+
+        <div class="fare-summary">
+            <h3>Fare Summary</h3>
+            <div class="fare-row">
+                <span>Base Fare (₹<span id="ratePerKm"></span> × <span id="distance"></span> KM)</span>
+                <span id="baseFare"></span>
+            </div>
+            <div class="fare-row">
+                <span>Tax (5%)</span>
+                <span id="taxAmount"></span>
+            </div>
+            <div class="fare-row total-row">
+                <span>Total Amount</span>
+                <span id="totalAmount"></span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn print-btn" onclick="window.print()">Print Bill</button>
+            <button class="btn download-btn" onclick="downloadBill()">Download PDF</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Generate bill number
+            const billNumber = 'BILL-' + Date.now().toString().slice(-6);
+            document.getElementById('billNumber').textContent = billNumber;
+
+            // Get estimation data from localStorage
+            const estimationData = JSON.parse(localStorage.getItem('estimationData')) || {};
+
+            // Populate customer details
+            document.getElementById('customerName').textContent = estimationData.name || 'N/A';
+            document.getElementById('customerPhone').textContent = estimationData.phone || 'N/A';
+            document.getElementById('pickupLocation').textContent = estimationData.pickup || 'N/A';
+            document.getElementById('dropLocation').textContent = estimationData.drop || 'N/A';
+            document.getElementById('vehicleType').textContent = estimationData.vehicle || 'N/A';
+            
+            // Calculate and populate fare details
+            const distance = parseFloat(estimationData.distance) || 0;
+            const rate = parseFloat(estimationData.rate) || 0;
+            const baseFare = distance * rate;
+            const tax = baseFare * 0.05;
+            const total = baseFare + tax;
+
+            document.getElementById('totalDistance').textContent = distance + ' KM';
+            document.getElementById('ratePerKm').textContent = rate.toFixed(2);
+            document.getElementById('distance').textContent = distance;
+            document.getElementById('baseFare').textContent = '₹' + baseFare.toFixed(2);
+            document.getElementById('taxAmount').textContent = '₹' + tax.toFixed(2);
+            document.getElementById('totalAmount').textContent = '₹' + total.toFixed(2);
+        });
+
+        function downloadBill() {
+            // Add PDF download functionality if needed
+            alert('PDF download functionality will be implemented soon!');
+        }
+    </script>
+</body>
+</html> 
